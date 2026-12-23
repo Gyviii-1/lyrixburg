@@ -5,11 +5,19 @@ service cloud.firestore {
     function isStaff() {
       return request.auth != null
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role
-           in ['admin', 'sheriff', 'deputy'];
+           in ['admin', 'deputy'];
     }
 
     function ticketOwner(ticketId) {
       return get(/databases/$(database)/documents/tickets/$(ticketId)).data.userId;
+    }
+
+    // Служебные данные Telegram-бота (только Admin SDK)
+    match /bot_state/{docId} {
+      allow read, write: if false;
+    }
+    match /tg_members/{docId} {
+      allow read, write: if false;
     }
 
     // Пользователи
@@ -56,7 +64,7 @@ service cloud.firestore {
       allow write: if isStaff();
     }
 
-    // Обращения к администрации (видны только автору и стаффу)
+    // Обращения к администрации
     match /tickets/{ticketId} {
       allow read: if isStaff()
         || (request.auth != null && resource.data.userId == request.auth.uid);

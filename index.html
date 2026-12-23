@@ -1,75 +1,75 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="end">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Устав города Луриксбург</title>
-  <meta name="theme-color" content="#150524">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23150524'/%3E%3Ctext x='50%25' y='54%25' text-anchor='middle' dominant-baseline='middle' font-size='36' fill='%23F538FF' font-family='Segoe UI Symbol, Arial Unicode MS, sans-serif'%3E%E2%9A%96%3C/text%3E%3C/svg%3E">
+  <meta name="theme-color" content="#08050f">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23150524'/%3E%3Ctext x='50%25' y='54%25' text-anchor='middle' dominant-baseline='middle' font-size='36' fill='%23b06cff' font-family='Segoe UI Symbol, Arial Unicode MS, sans-serif'%3E%E2%9A%96%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
-  
-  <link rel="stylesheet" href="styles.css?v=20260912c">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-  <!-- LOADING OVERLAY -->
+  <!-- Экран загрузки -->
   <div class="loading-overlay" id="loadingOverlay">
     <div class="spinner-large"></div>
     <p>Загрузка Устава города...</p>
   </div>
 
-  <!-- READING PROGRESS -->
-  <div class="reading-progress">
+  <!-- Прогресс-бар чтения -->
+  <div class="reading-progress" aria-hidden="true">
     <div class="reading-progress-fill" id="progressFill"></div>
   </div>
 
-  <!-- PARTICLES -->
-  <div class="particle-container" id="particles"></div>
+  <!-- Фоновые частицы -->
+  <div class="particle-container" id="particles" aria-hidden="true"></div>
 
-  <!-- SEARCH OVERLAY -->
-  <div class="search-overlay" id="searchOverlay">
+  <!-- Поиск (Ctrl+K) -->
+  <div class="search-overlay" id="searchOverlay" role="dialog" aria-modal="true" aria-label="Поиск по Уставу">
     <div class="search-container">
       <div class="search-input-wrap">
-        <span class="search-icon">🔍</span>
+        <span class="search-icon" aria-hidden="true">🔍</span>
         <input type="text" id="searchInput" placeholder="Поиск по Уставу города..." autocomplete="off">
-        <button class="search-close" onclick="closeSearch()">✕</button>
+        <button class="search-close" id="searchCloseBtn" type="button" aria-label="Закрыть поиск">✕</button>
       </div>
       <div class="search-results" id="searchResults">
-        <div class="search-hint">Начните вводить для поиска по всем разделам Устава<br><br><kbd>Esc</kbd> — закрыть &nbsp; <kbd>↵</kbd> — перейти к результату</div>
+        <div class="search-hint">Начните вводить для поиска по всем разделам Устава<br><br><kbd>Esc</kbd> — закрыть &nbsp; <kbd>Ctrl+K</kbd> — открыть</div>
       </div>
     </div>
   </div>
 
-  <!-- NAV OVERLAY (closes sidebar on click) -->
-  <div class="nav-overlay" id="navOverlay" onclick="closeSidebar()"></div>
+  <!-- Затемнение под мобильным меню -->
+  <div class="nav-overlay" id="navOverlay"></div>
 
-  <!-- NAVBAR -->
+  <!-- Шапка -->
   <nav class="navbar" id="navbar">
     <div class="nav-container">
-      <div class="nav-logo">⚖ Луриксбург <span class="nav-version" id="navVersionBadge" onclick="openChangelog()" title="История обновлений">v0.2.48</span></div>
+      <div class="nav-logo">
+        ⚖ Луриксбург
+        <button class="nav-version" id="navVersionBadge" type="button" title="История обновлений">v0.5.0</button>
+      </div>
 
-      <!-- Page tabs in header -->
-      <div class="nav-pages-center">
-        <a href="#" class="nav-page-link active" data-page="laws" onclick="switchPage('laws',this);return false;" style="color:var(--text-secondary); text-decoration:none; font-size:0.78rem; font-weight:600; padding:6px 14px; border-radius:6px; transition:all 0.3s; text-transform:uppercase; letter-spacing:0.5px; white-space:nowrap;">📜 Законы</a>
-        <a href="#" class="nav-page-link" data-page="economy" onclick="switchPage('economy',this);return false;" style="color:var(--text-secondary); text-decoration:none; font-size:0.78rem; font-weight:600; padding:6px 14px; border-radius:6px; transition:all 0.3s; text-transform:uppercase; letter-spacing:0.5px; white-space:nowrap;">🏦 Экономика</a>
-        <a href="#" class="nav-page-link" data-page="community" onclick="switchPage('community',this);return false;" style="color:var(--text-secondary); text-decoration:none; font-size:0.78rem; font-weight:600; padding:6px 14px; border-radius:6px; transition:all 0.3s; text-transform:uppercase; letter-spacing:0.5px; white-space:nowrap;">🏘️ Сообщество</a>
+      <div class="nav-pages-center" role="tablist" aria-label="Разделы сайта">
+        <a href="#laws" class="nav-page-link active" data-page="laws">📜 Законы</a>
+        <a href="#economy" class="nav-page-link" data-page="economy">🏦 Экономика</a>
+        <a href="#community" class="nav-page-link" data-page="community">🏘️ Сообщество</a>
       </div>
 
       <div class="nav-actions">
-        <button class="nav-search-btn" onclick="openSearch()" title="Поиск (Ctrl+K)">🔍</button>
-        <button class="nav-search-btn" id="settingsBtn" onclick="openSettings('account')" title="Настройки">⚙️</button>
-        <!-- Header Auth Button -->
-        <button class="nav-auth-btn" id="navAuthBtn" onclick="handleNavAuthClick()">
+        <button class="nav-icon-btn" id="openSearchBtn" type="button" title="Поиск (Ctrl+K)" aria-label="Поиск">🔍</button>
+        <button class="nav-icon-btn" id="openSettingsBtn" type="button" title="Настройки" aria-label="Настройки">⚙️</button>
+        <button class="nav-auth-btn" id="navAuthBtn" type="button">
           <span class="auth-icon">👤</span>
           <span class="auth-text">Войти</span>
         </button>
-        <!-- Mayor-only: Role Manager -->
-        <button class="nav-auth-btn" id="mayorRoleBtn" onclick="openRoleManager()" style="display:none; background:linear-gradient(135deg,rgba(255,215,0,0.15),rgba(255,215,0,0.08)); border-color:rgba(255,215,0,0.4);">
+        <button class="nav-auth-btn nav-staff-btn" id="staffUsersBtn" type="button" hidden>
           <span>👑</span>
           <span class="auth-text">Пользователи</span>
         </button>
-        <button class="burger" id="burger" aria-label="Меню">
+        <button class="burger" id="burger" type="button" aria-label="Меню">
           <span></span>
           <span></span>
           <span></span>
@@ -78,16 +78,16 @@
     </div>
   </nav>
 
-  <!-- Slide-out drawer (mobile) — must be OUTSIDE the navbar so it stacks above the overlay -->
+  <!-- Мобильное меню -->
   <ul class="nav-links" id="navLinks">
-    <li><a href="#" class="nav-page-link active" data-page="laws" onclick="switchPage('laws',this);return false;">📜 Законы</a></li>
-    <li><a href="#" class="nav-page-link" data-page="economy" onclick="switchPage('economy',this);return false;">🏦 Экономика</a></li>
-    <li><a href="#" class="nav-page-link" data-page="community" onclick="switchPage('community',this);return false;">🏘️ Сообщество</a></li>
+    <li><a href="#laws" class="nav-page-link active" data-page="laws">📜 Законы</a></li>
+    <li><a href="#economy" class="nav-page-link" data-page="economy">🏦 Экономика</a></li>
+    <li><a href="#community" class="nav-page-link" data-page="community">🏘️ Сообщество</a></li>
   </ul>
 
-  <!-- HERO -->
+  <!-- Герой -->
   <header class="hero" id="top">
-    <div class="hero-emblem" style="font-size:4.5rem; color: var(--gold); text-shadow: 0 0 40px var(--glow-gold); filter: grayscale(1) brightness(1.5) sepia(1) hue-rotate(270deg);">⚖</div>
+    <div class="hero-emblem" aria-hidden="true">⚖</div>
     <h1 class="hero-title" id="heroMainTitle">Устав и Свод Законов<br>города Луриксбург</h1>
     <div class="hero-divider"></div>
     <p class="hero-subtitle">
@@ -97,469 +97,441 @@
     </p>
     <div class="hero-divider wide"></div>
     <div class="hero-badge">Minecraft SMP • Официальный государственный документ</div>
-    <div class="hero-stars">★ ★ ★ ★ ★</div>
-    <div class="scroll-indicator" onclick="document.querySelector('.footer').scrollIntoView({behavior:'smooth'})">
+    <div class="hero-stars" aria-hidden="true">★ ★ ★ ★ ★</div>
+    <button class="scroll-indicator" id="scrollDownBtn" type="button" aria-label="Прокрутить вниз">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round">
         <polyline points="6 9 12 15 18 9"></polyline>
       </svg>
-    </div>
+    </button>
   </header>
 
-  <!-- MAIN CONTENT -->
+  <!-- Основной контент -->
   <main class="content-wrapper">
 
-    <!-- ===== PAGE: LAWS ===== -->
+    <!-- ==================== ВКЛАДКА: ЗАКОНЫ ==================== -->
     <div class="page-section" id="page-laws">
 
-    <!-- ==================== ЧАСТЬ 1: КОНСТИТУЦИЯ ==================== -->
-    <section class="section" id="part1">
-      <div class="section-header">
-        <div class="section-number">Часть I</div>
-        <h2 class="section-title">Устав города</h2>
-        <p class="section-subtitle">Основной закон города Луриксбурга</p>
-      </div>
-
-      <!-- Преамбула -->
-      <div class="card">
-        <div class="card-title"><span class="icon">📜</span> Преамбула</div>
-        <div class="preamble-quote">
-          Мы, граждане <strong>Луриксбурга</strong>, собравшиеся по доброй воле на землях этого великого сервера, движимые стремлением построить <strong>справедливое, процветающее и свободное общество</strong>, провозглашаем настоящий Устав как нерушимый фундамент нашего города.<br><br>
-          Да будет она светочем закона и порядка, щитом прав каждого гражданина и мечом правосудия против тех, кто посмеет нарушить наш священный уклад.
+      <section class="section" id="part1">
+        <div class="section-header">
+          <div class="section-number">Часть I</div>
+          <h2 class="section-title">Устав города</h2>
+          <p class="section-subtitle">Основной закон города Луриксбурга</p>
         </div>
-      </div>
 
-      <!-- Глава 1: О городе -->
-      <div class="card">
-        <div class="card-title"><span class="icon">🏰</span> Глава 1. О городе и его основах</div>
-
-        <span class="article-label">Статья 1 — Наименование и статус</span>
-        <p>Город <span class="highlight-text">Луриксбург</span> является суверенным городом-государством на территории данного SMP-сервера. Город Луриксбург обладает собственной территорией, законами, экономикой и системой управления.</p>
-
-        <span class="article-label">Статья 2 — Территория</span>
-        <p>Территорией города признаётся вся земля в пределах городских стен и укреплений, а также прилегающие фермы, шахты и аванпосты, официально объявленные собственностью города решением Мэра.</p>
-
-        <span class="article-label">Статья 3 — Символика</span>
-        <p>Официальным символом Луриксбурга является <span class="highlight-text">городской флаг</span>. Флаг утверждается Мэром и размещается на всех государственных зданиях. Осквернение флага Луриксбурга является тяжким правонарушением.</p>
-
-        <span class="article-label">Статья 4 — Официальный язык</span>
-        <p>Официальным языком Луриксбурга является русский. Все законы, указы и официальные документы публикуются на русском языке. Использование других языков в повседневной жизни не ограничивается.</p>
-      </div>
-
-      <!-- Глава 2: Власть -->
-      <div class="card">
-        <div class="card-title"><span class="icon">👑</span> Глава 2. О государственной власти</div>
-
-        <span class="article-label">Статья 5 — Мэр</span>
-        <p>Высшую исполнительную власть в Луриксбурге осуществляет <span class="highlight-text">Мэр города — w00fla</span>. Мэр назначает и снимает должностных лиц, издаёт указы, распоряжается городской казной и представляет город в дипломатических отношениях с другими поселениями.</p>
-
-        <span class="article-label">Статья 6 — Заместитель Мэра</span>
-        <p><span class="highlight-text">Заместитель Мэра — Kustik589</span>. Заместитель исполняет обязанности Мэра в его отсутствие, координирует работу должностных лиц и курирует текущие городские проекты. Имеет право подписывать указы и распоряжения от имени Мэра по его поручению.</p>
-
-        <span class="article-label">Статья 7 — Городской Совет</span>
-        <p>При Мэре действует <span class="highlight-text">Городской Совет</span> — совещательный орган из наиболее уважаемых и активных граждан. Совет имеет право вносить предложения по изменению законов, обсуждать крупные строительные проекты и выносить рекомендации по вопросам наказаний.</p>
-
-        <span class="article-label">Статья 8 — Судья</span>
-        <p><span class="highlight-text">Судья Луриксбурга</span> назначается Мэром и осуществляет правосудие в спорных ситуациях. Судья разрешает конфликты между гражданами, определяет степень вины и назначает наказания в соответствии с Кодексом штрафов.</p>
-
-        <span class="article-label">Статья 9 — Шериф</span>
-        <p><span class="highlight-text">Шериф</span> отвечает за поддержание общественного порядка на территории города. Шериф имеет право задерживать подозреваемых, проводить обыски при наличии ордера Судьи и применять силу для защиты граждан и их имущества.</p>
-      </div>
-
-      <!-- Глава 3: Гражданство -->
-      <div class="card">
-        <div class="card-title"><span class="icon">🛡️</span> Глава 3. О гражданстве</div>
-
-        <span class="article-label">Статья 10 — Получение гражданства</span>
-        <p>Гражданином Луриксбурга может стать любой игрок, который:</p>
-        <ol>
-          <li>Подал заявку на гражданство Мэру или члену Совета;</li>
-          <li>Прочитал и принял настоящий Устав города;</li>
-          <li>Произнёс <span class="highlight-text">Клятву верности Луриксбургу</span> (см. раздел «Клятва»);</li>
-          <li>Получил или построил жильё на территории города.</li>
-        </ol>
-
-        <span class="article-label">Статья 11 — Обязанности гражданина</span>
-        <p>Каждый гражданин обязан:</p>
-        <ul>
-          <li>Соблюдать законы Луриксбурга и решения Мэра;</li>
-          <li>Вносить добровольные пожертвования в городскую казну (после её открытия);</li>
-          <li>Участвовать в общественных работах и обороне города по призыву;</li>
-          <li>Уважать имущество, жизнь и достоинство других граждан;</li>
-          <li>Поддерживать свой участок и постройки в достойном виде.</li>
-        </ul>
-
-        <span class="article-label">Статья 12 — Лишение гражданства</span>
-        <p>Гражданин может быть лишён гражданства и изгнан из города за систематическое нарушение законов, государственную измену или по решению Суда при совершении тяжкого преступления.</p>
-      </div>
-    </section>
-
-    <!-- ==================== ЧАСТЬ 2: БИЛЛЬ О ПРАВАХ ==================== -->
-    <section class="section" id="part2">
-      <div class="section-header">
-        <div class="section-number">Часть II</div>
-        <h2 class="section-title">Билль о правах</h2>
-        <p class="section-subtitle">Неотъемлемые права и свободы граждан Луриксбурга</p>
-      </div>
-
-      <div class="card">
-        <div class="card-title"><span class="icon">⚖️</span> Священные права граждан</div>
-
-        <span class="article-label">Поправка I — Право на собственность</span>
-        <p>Каждый гражданин имеет неприкосновенное право на частную собственность. Никто не может изъять, уничтожить или присвоить имущество другого гражданина без законного решения Суда. Жилище гражданина — его крепость.</p>
-
-        <span class="article-label">Поправка II — Право на свободу слова</span>
-        <p>Каждый гражданин вправе свободно выражать своё мнение, критиковать решения власти и вносить предложения. Запрещаются лишь прямые угрозы, клевета и разжигание вражды между гражданами.</p>
-
-        <span class="article-label">Поправка III — Право на справедливый суд</span>
-        <p>Ни один гражданин не может быть наказан без проведения судебного разбирательства. Обвиняемый имеет право знать, в чём его обвиняют, представлять доказательства своей невиновности и привлекать свидетелей.</p>
-
-        <span class="article-label">Поправка IV — Право на свободу торговли</span>
-        <p>Каждый гражданин имеет право заниматься торговлей, ремеслом и предпринимательством на территории Луриксбурга. Установление монополий допускается только с разрешения Мэра и в интересах города.</p>
-
-        <span class="article-label">Поправка V — Право на защиту</span>
-        <p>Каждый гражданин имеет право на ношение оружия и брони для самообороны. Применение оружия допускается в случае прямой угрозы жизни, защиты своего жилища или по приказу Шерифа для обороны города.</p>
-
-        <span class="article-label">Поправка VI — Право на неприкосновенность жилища</span>
-        <p>Обыск жилища гражданина может проводиться только при наличии ордера, выданного Судьёй. Незаконное проникновение в чужой дом является серьёзным правонарушением.</p>
-
-        <span class="article-label">Поправка VII — Защита от чрезмерных наказаний</span>
-        <p>Наказание должно быть соразмерно совершённому правонарушению. Запрещаются пытки, бессрочное заключение без суда и конфискация всего имущества за мелкие нарушения.</p>
-
-        <span class="article-label">Поправка VIII — Равенство перед законом</span>
-        <p>Все граждане Луриксбурга равны перед законом вне зависимости от должности, богатства или времени проживания в городе. Закон един для всех — от Мэра до новоприбывшего.</p>
-
-        <span class="article-label">Поправка IX — Право на выход</span>
-        <p>Любой гражданин имеет право добровольно покинуть Луриксбург и отказаться от гражданства. При этом он забирает только свои <span class="highlight-text">личные вещи</span>: броню, инструменты (меч, топор, кирка, мотыга, копьё, булава), а также те вещи, с которыми он пришёл в город. Постройки и всё остальное имущество остаются собственностью города.</p>
-      </div>
-    </section>
-
-    <!-- ==================== ЧАСТЬ 3: КОДЕКС ШТРАФОВ ==================== -->
-    <section class="section" id="part3">
-      <div class="section-header">
-        <div class="section-number">Часть III</div>
-        <h2 class="section-title">Кодекс штрафов и наказаний</h2>
-        <p class="section-subtitle">Справедливость — основа порядка. Нажмите на категорию, чтобы раскрыть список</p>
-      </div>
-
-      <div class="card">
-        <div class="card-title"><span class="icon">📋</span> Классификация правонарушений</div>
-        <p>Все правонарушения в Луриксбурге делятся на <strong>три категории</strong> по степени тяжести. Валюта штрафов — <span class="highlight-text">АР (Алмазная Руда)</span>.</p>
-
-        <br>
-
-        <!-- Мелкие нарушения -->
-        <details>
-          <summary>
-            🟢 Мелкие нарушения
-            <span class="severity-badge severity-minor">Штраф 1–5 АР</span>
-          </summary>
-          <div class="details-content">
-            <div class="violation-item">
-              <div class="violation-name"><strong>§ 1.</strong> Мусор и хаотичная застройка</div>
-              <div class="violation-penalty"><em>Оставление случайных блоков, столбов из грязи, незаконченных конструкций.</em><br><strong>Штраф: 1–2 АР</strong> + обязательная уборка территории.</div>
-            </div>
-            <div class="violation-item">
-              <div class="violation-name"><strong>§ 2.</strong> Несанкционированное строительство</div>
-              <div class="violation-penalty"><em>Возведение построек за пределами своего участка без предварительного согласования.</em><br><strong>Штраф: 2–3 АР</strong> + принудительный снос объекта.</div>
-            </div>
-            <div class="violation-item">
-              <div class="violation-name"><strong>§ 3.</strong> Незначительная порча общественного имущества</div>
-              <div class="violation-penalty"><em>Сломанные фонари, убранные блоки с городских дорог и элементов инфраструктуры.</em><br><strong>Штраф: 1–3 АР</strong> + полное восстановление за свой счёт.</div>
-            </div>
-            <div class="violation-item">
-              <div class="violation-name"><strong>§ 4.</strong> Убийство домашних животных</div>
-              <div class="violation-penalty"><em>Умышленное или неосторожное уничтожение чужого питомца или домашнего скота.</em><br><strong>Штраф: 2–5 АР</strong> + выплата полной компенсации владельцу.</div>
-            </div>
+        <article class="card">
+          <div class="card-title"><span class="icon">📜</span> Преамбула</div>
+          <div class="preamble-quote">
+            Мы, граждане <strong>Луриксбурга</strong>, собравшиеся по доброй воле на землях этого великого сервера, движимые стремлением построить <strong>справедливое, процветающее и свободное общество</strong>, провозглашаем настоящий Устав как нерушимый фундамент нашего города.<br><br>
+            Да будет она светочем закона и порядка, щитом прав каждого гражданина и мечом правосудия против тех, кто посмеет нарушить наш священный уклад.
           </div>
-        </details>
+        </article>
 
-        <!-- Средние нарушения -->
-        <details>
-          <summary>
-            🟡 Средние нарушения
-            <span class="severity-badge severity-medium">Штраф 5–20 АР</span>
-          </summary>
-          <div class="details-content">
-            <div class="violation-item">
-              <div class="violation-name"><strong>§ 5.</strong> Кража</div>
-              <div class="violation-penalty"><em>Присвоение чужого имущества из сундуков, частных домов или ферм.</em><br><strong>Штраф: 10–15 АР</strong> + полный возврат украденного + 3 дня принудительных общественных работ.</div>
-            </div>
-            <div class="violation-item">
-              <div class="violation-name"><strong>§ 6.</strong> Нападение на гражданина</div>
-              <div class="violation-penalty"><em>Умышленное причинение вреда или нанесение урона другому игроку без летального исхода.</em><br><strong>Штраф: 5–10 АР</strong> + компенсация потерянных вещей и ресурсов.</div>
-            </div>
-            <div class="violation-item">
-              <div class="violation-name"><strong>§ 7.</strong> Мошенничество в торговле</div>
-              <div class="violation-penalty"><em>Обман при сделках, подделка товаров, нечестные цены в магазинах.</em><br><strong>Штраф: 10–20 АР</strong> + полный возврат средств пострадавшему + лишение торговой лицензии города на 7 дней.</div>
-            </div>
-            <div class="violation-item">
-              <div class="violation-name"><strong>§ 8.</strong> Порча имущества (средняя)</div>
-              <div class="violation-penalty"><em>Умышленное повреждение или частичное разрушение чужих построек, ферм или редстоун-механизмов.</em><br><strong>Штраф: 10–15 АР</strong> + полное восстановление объекта за свой счёт.</div>
-            </div>
-            <div class="violation-item">
-              <div class="violation-name"><strong>§ 9.</strong> Незаконное проникновение</div>
-              <div class="violation-penalty"><em>Вход в чужой дом без явного разрешения владельца (включая взлом дверей, окон или стен).</em><br><strong>Штраф: 5–10 АР</strong> + восстановление всех повреждений.</div>
-            </div>
-            <div class="violation-item">
-              <div class="violation-name"><strong>§ 10.</strong> Неподчинение Шерифу</div>
-              <div class="violation-penalty"><em>Сопротивление при законном задержании, бегство от правосудия или отказ выполнять приказы исполнительной власти.</em><br><strong>Штраф: 8–15 АР</strong> + удвоение срока наказания за основное нарушение.</div>
-            </div>
-          </div>
-        </details>
+        <article class="card">
+          <div class="card-title"><span class="icon">🏰</span> Глава 1. О городе и его основах</div>
 
-        <!-- Тяжкие нарушения -->
-        <details>
-          <summary>
-            🔴 Тяжкие нарушения
-            <span class="severity-badge severity-severe">Штраф 20+ АР / Изгнание</span>
-          </summary>
-          <div class="details-content">
-            <div class="violation-item">
-              <div class="violation-name"><strong>§ 11.</strong> Убийство гражданина</div>
-              <div class="violation-penalty"><em>Умышленное лишение жизни другого игрока на территории города.</em><br><strong>Штраф: 25–40 АР</strong> + полный возврат инвентаря жертве + 7 дней тюремного заключения.</div>
-            </div>
-            <div class="violation-item">
-              <div class="violation-name"><strong>§ 12.</strong> Гриферство / Масштабное разрушение</div>
-              <div class="violation-penalty"><em>Умышленное тотальное уничтожение зданий, городской инфраструктуры, использование лавы или ТНТ.</em><br><strong>Штраф: 30–50 АР</strong> + полное восстановление города + немедленное изгнание при повторном нарушении.</div>
-            </div>
-            <div class="violation-item">
-              <div class="violation-name"><strong>§ 13.</strong> Государственная измена</div>
-              <div class="violation-penalty"><em>Шпионаж в пользу враждебных поселений, саботаж обороны города, заговор против действующей власти.</em><br><strong>Наказание:</strong> Конфискация всего имущества + бессрочное изгнание из города с занесением в Чёрный список.</div>
-            </div>
-            <div class="violation-item">
-              <div class="violation-name"><strong>§ 14.</strong> Массовое убийство</div>
-              <div class="violation-penalty"><em>Умышленное убийство нескольких граждан или организация вооружённого нападения на город.</em><br><strong>Наказание:</strong> Полная конфискация имущества + немедленное изгнание + объявление персоной нон грата.</div>
-            </div>
-            <div class="violation-item">
-              <div class="violation-name"><strong>§ 15.</strong> Кража из городской казны</div>
-              <div class="violation-penalty"><em>Хищение любых средств или ресурсов из казначейства и общих хранилищ Луриксбурга.</em><br><strong>Штраф:</strong> Тройной размер украденного + лишение всех должностей + тюремное заключение.</div>
-            </div>
-            <div class="violation-item">
-              <div class="violation-name"><strong>§ 16.</strong> Осквернение государственного флага и памятников</div>
-              <div class="violation-penalty"><em>Уничтожение, замена или порча городского флага, памятников архитектуры и государственных зданий.</em><br><strong>Штраф: 20–30 АР</strong> + восстановление за свой счёт + 5 дней общественных работ.</div>
-            </div>
-          </div>
-        </details>
-      </div>
+          <span class="article-label">Статья 1 — Наименование и статус</span>
+          <p>Город <span class="highlight-text">Луриксбург</span> является суверенным городом-государством на территории данного SMP-сервера. Город Луриксбург обладает собственной территорией, законами, экономикой и системой управления.</p>
 
-      <div class="card">
-        <div class="card-title"><span class="icon">⚠️</span> Особые положения</div>
-        <ul>
-          <li>При <span class="highlight-text">рецидиве</span> (повторном нарушении) штраф увеличивается в 2 раза, при третьем повторении — в 3 раза.</li>
-          <li><span class="highlight-text">Явка с повинной</span> и добровольное возмещение ущерба снижают штраф на 30–50%.</li>
-          <li><span class="highlight-text">Содействие правосудию</span> (сдача сообщника, предоставление доказательств) может уменьшить наказание.</li>
-          <li>Должностные лица, совершившие преступления, несут <span class="highlight-text">двойную ответственность</span> — как за нарушение закона, так и за злоупотребление властью.</li>
-          <li>Мэр имеет право <span class="highlight-text">помилования</span> в исключительных случаях.</li>
-        </ul>
-      </div>
-    </section>
+          <span class="article-label">Статья 2 — Территория</span>
+          <p>Территорией города признаётся вся земля в пределах городских стен и укреплений, а также прилегающие фермы, шахты и аванпосты, официально объявленные собственностью города решением Мэра.</p>
 
-    </div><!-- /page-laws -->
+          <span class="article-label">Статья 3 — Символика</span>
+          <p>Официальным символом Луриксбурга является <span class="highlight-text">городской флаг</span>. Флаг утверждается Мэром и размещается на всех государственных зданиях. Осквернение флага Луриксбурга является тяжким правонарушением.</p>
 
-    <!-- ===== PAGE: ECONOMY ===== -->
-    <div class="page-section" id="page-economy" style="display:none;">
+          <span class="article-label">Статья 4 — Официальный язык</span>
+          <p>Официальным языком Луриксбурга является русский. Все законы, указы и официальные документы публикуются на русском языке. Использование других языков в повседневной жизни не ограничивается.</p>
+        </article>
 
-    <!-- ==================== ЧАСТЬ 4: ЭКОНОМИКА ==================== -->
-    <section class="section" id="part4">
-      <div class="section-header">
-        <div class="section-number">Часть IV</div>
-        <h2 class="section-title">Экономический кодекс</h2>
-        <p class="section-subtitle">Финансовая система и экономические правила города</p>
-      </div>
+        <article class="card">
+          <div class="card-title"><span class="icon">👑</span> Глава 2. О государственной власти</div>
 
-      <div class="card">
-        <div class="card-title"><span class="icon">🏦</span> Городская казна</div>
+          <span class="article-label">Статья 5 — Мэр</span>
+          <p>Высшую исполнительную власть в Луриксбурге осуществляет <span class="highlight-text">Мэр города — Kustik589</span>. Мэр назначает и снимает должностных лиц, издаёт указы, распоряжается городской казной и представляет город в дипломатических отношениях с другими поселениями.</p>
 
-        <span class="article-label">Статья 1 — Условия открытия казны</span>
-        <p>Городская казна Луриксбурга <span class="highlight-text">не функционирует</span> до момента победы над Драконом Края. После убийства Дракона будет построено <span class="highlight-text">Здание Казначейства</span> по специальному адресу, где граждане смогут вносить пожертвования.</p>
+          <span class="article-label">Статья 6 — Заместитель Мэра</span>
+          <p><span class="highlight-text">Заместитель Мэра — gyviii_</span>. Заместитель исполняет обязанности Мэра в его отсутствие, координирует работу должностных лиц и курирует текущие городские проекты. Имеет право подписывать указы и распоряжения от имени Мэра по его поручению.</p>
 
-        <span class="article-label">Статья 2 — Добровольные взносы</span>
-        <p>Все взносы в казну являются <span class="highlight-text">полностью добровольными</span>. Ни один гражданин не обязан платить налоги или сборы. Однако активные жертвователи могут получить почётные звания и благодарность от города.</p>
+          <span class="article-label">Статья 7 — Городской Совет</span>
+          <p>При Мэре действует <span class="highlight-text">Городской Совет</span> — совещательный орган из наиболее уважаемых и активных граждан. Совет имеет право вносить предложения по изменению законов, обсуждать крупные строительные проекты и выносить рекомендации по вопросам наказаний.</p>
 
-        <span class="article-label">Статья 3 — Расходование казны</span>
-        <p>После открытия средства городской казны будут расходоваться на:</p>
-        <ul>
-          <li>Строительство и ремонт дорог, мостов, стен;</li>
-          <li>Содержание общественных ферм и зданий;</li>
-          <li>Закупку ресурсов для обороны города;</li>
-          <li>Организацию городских мероприятий и турниров.</li>
-        </ul>
-        <p style="margin-top:12px;">Мэр обязан вести открытую отчётность по казне и предоставлять Совету финансовые сводки.</p>
-      </div>
+          <span class="article-label">Статья 8 — Судья</span>
+          <p><span class="highlight-text">Судья Луриксбурга</span> назначается Мэром и осуществляет правосудие в спорных ситуациях. Судья разрешает конфликты между гражданами, определяет степень вины и назначает наказания в соответствии с Кодексом штрафов.</p>
 
-      <div class="card">
-        <div class="card-title"><span class="icon">🏪</span> Торговля и предпринимательство</div>
+          <span class="article-label">Статья 9 — Шериф</span>
+          <p><span class="highlight-text">Шериф</span> отвечает за поддержание общественного порядка на территории города. Шериф имеет право задерживать подозреваемых, проводить обыски при наличии ордера Судьи и применять силу для защиты граждан и их имущества.</p>
+        </article>
 
-        <span class="article-label">Статья 4 — Свободный рынок</span>
-        <p>Луриксбург поддерживает принципы <span class="highlight-text">свободной торговли</span>. Каждый гражданин имеет право:</p>
-        <ul>
-          <li>Открывать магазины и торговые точки на своём участке;</li>
-          <li>Устанавливать собственные цены на товары и услуги;</li>
-          <li>Заключать торговые соглашения с другими гражданами и поселениями;</li>
-          <li>Нанимать работников и создавать торговые компании.</li>
-        </ul>
+        <article class="card">
+          <div class="card-title"><span class="icon">🛡️</span> Глава 3. О гражданстве</div>
 
-        <span class="article-label">Статья 5 — Ограничения в торговле</span>
-        <p>Запрещается:</p>
-        <ul>
-          <li>Продажа заведомо бракованных или поддельных товаров;</li>
-          <li>Ценовой сговор с целью искусственного завышения цен;</li>
-          <li>Торговля краденым имуществом;</li>
-          <li>Блокировка доступа к общественным ресурсам ради наживы.</li>
-        </ul>
-      </div>
-    </section>
+          <span class="article-label">Статья 10 — Получение гражданства</span>
+          <p>Гражданином Луриксбурга может стать любой игрок, который:</p>
+          <ol>
+            <li>Подал заявку на гражданство Мэру или члену Совета;</li>
+            <li>Прочитал и принял настоящий Устав города;</li>
+            <li>Произнёс <span class="highlight-text">Клятву верности Луриксбургу</span> (см. раздел «Клятва»);</li>
+            <li>Получил или построил жильё на территории города.</li>
+          </ol>
 
-    <!-- ==================== КЛЯТВА ==================== -->
-    <section class="section" id="oath">
-      <div class="section-header">
-        <div class="section-number">Священный обряд</div>
-        <h2 class="section-title">Клятва верности</h2>
-        <p class="section-subtitle">Каждый новый гражданин произносит эту клятву перед лицом города</p>
-      </div>
+          <span class="article-label">Статья 11 — Обязанности гражданина</span>
+          <p>Каждый гражданин обязан:</p>
+          <ul>
+            <li>Соблюдать законы Луриксбурга и решения Мэра;</li>
+            <li>Вносить добровольные пожертвования в городскую казну (после её открытия);</li>
+            <li>Участвовать в общественных работах и обороне города по призыву;</li>
+            <li>Уважать имущество, жизнь и достоинство других граждан;</li>
+            <li>Поддерживать свой участок и постройки в достойном виде.</li>
+          </ul>
 
-      <div class="oath-scroll">
-        <div class="oath-title">Клятва гражданина Луриксбурга</div>
-        <div class="oath-divider"></div>
-        <div class="oath-text" id="oathText">
-          <strong>«Я, вступая в ряды граждан великого города Луриксбурга,</strong><br>
-          торжественно клянусь чтить и соблюдать Устав и законы города,<br>
-          уважать права и свободы своих сограждан,<br>
-          защищать Луриксбург от врагов внешних и внутренних,<br>
-          вносить честный вклад в процветание и развитие нашего общего дома,<br>
-          хранить верность идеалам справедливости, свободы и братства,<br>
-          и никогда не предавать доверие, оказанное мне городом и его жителями.<br><br>
-          <strong>Да будет моё слово крепче обсидиана,<br>
-          а верность — неугасима, как пламя Незера.</strong><br><br>
-          <strong>Во имя Луриксбурга — ныне и вовеки!»</strong>
+          <span class="article-label">Статья 12 — Лишение гражданства</span>
+          <p>Гражданин может быть лишён гражданства и изгнан из города за систематическое нарушение законов, государственную измену или по решению Суда при совершении тяжкого преступления.</p>
+        </article>
+      </section>
+
+      <section class="section" id="part2">
+        <div class="section-header">
+          <div class="section-number">Часть II</div>
+          <h2 class="section-title">Билль о правах</h2>
+          <p class="section-subtitle">Неотъемлемые права и свободы граждан Луриксбурга</p>
         </div>
-        <div class="oath-divider"></div>
-        <div class="oath-signature">— Произносится у Зала Совета, положив руку на Устав города —</div>
-        <button class="btn-copy" id="btnCopy" onclick="copyOath()">
-          📋 Скопировать текст клятвы
-        </button>
-      </div>
-    </section>
 
-    <!-- ===== AMENDMENTS ===== -->
-    <section class="section">
-      <div class="card" style="text-align:center;">
-        <div class="card-title" style="justify-content:center;"><span class="icon">📝</span> Заключительные положения</div>
-        <p style="max-width:600px; margin:0 auto;">Настоящий Устав вступает в силу с момента его публикации и обязателен для всех лиц, находящихся на территории Луриксбурга. Изменения и дополнения вносятся решением Мэра при одобрении Городского Совета.</p>
-        <br>
-        <p style="color:var(--gold-dark); font-weight:600; letter-spacing:1px;">E PLURIBUS UNUM — ИЗ МНОГИХ — ЕДИНОЕ</p>
-      </div>
-    </section>
+        <article class="card">
+          <div class="card-title"><span class="icon">⚖️</span> Священные права граждан</div>
 
-    </div><!-- /page-economy -->
+          <span class="article-label">Поправка I — Право на собственность</span>
+          <p>Каждый гражданин имеет неприкосновенное право на частную собственность. Никто не может изъять, уничтожить или присвоить имущество другого гражданина без законного решения Суда. Жилище гражданина — его крепость.</p>
 
-    <!-- ===== PAGE: COMMUNITY ===== -->
-    <div class="page-section" id="page-community" style="display:none;">
+          <span class="article-label">Поправка II — Право на свободу слова</span>
+          <p>Каждый гражданин вправе свободно выражать своё мнение, критиковать решения власти и вносить предложения. Запрещаются лишь прямые угрозы, клевета и разжигание вражды между гражданами.</p>
 
-    <!-- ==================== ЖИТЕЛИ ==================== -->
-    <section class="section" id="citizens">
-      <div class="section-header">
-        <div class="section-number">Реестр</div>
-        <h2 class="section-title">Жители Луриксбурга</h2>
-        <p class="section-subtitle">Официальный список граждан города</p>
-      </div>
+          <span class="article-label">Поправка III — Право на справедливый суд</span>
+          <p>Ни один гражданин не может быть наказан без проведения судебного разбирательства. Обвиняемый имеет право знать, в чём его обвиняют, представлять доказательства своей невиновности и привлекать свидетелей.</p>
 
-      <div class="card">
-        <div class="card-title"><span class="icon">🏘️</span> Граждане города</div>
-        <div id="citizensList"><div class="citizens-empty"><span class="loading-spinner"></span> Загрузка...</div></div>
+          <span class="article-label">Поправка IV — Право на свободу торговли</span>
+          <p>Каждый гражданин имеет право заниматься торговлей, ремеслом и предпринимательством на территории Луриксбурга. Установление монополий допускается только с разрешения Мэра и в интересах города.</p>
 
-        <!-- Admin-only: add citizen form (hidden for non-admins) -->
-        <div id="addCitizenWrap" style="display:none;">
-          <div style="border-top: 1px solid rgba(212,175,55,0.15); margin-top: 20px; padding-top: 20px;">
-            <div style="color:var(--gold); font-size:0.7rem; font-weight:700; letter-spacing:1px; text-transform:uppercase; margin-bottom: 10px;">➕ Добавить жителя (только для админа)</div>
+          <span class="article-label">Поправка V — Право на защиту</span>
+          <p>Каждый гражданин имеет право на ношение оружия и брони для самообороны. Применение оружия допускается в случае прямой угрозы жизни, защиты своего жилища или по приказу Шерифа для обороны города.</p>
+
+          <span class="article-label">Поправка VI — Право на неприкосновенность жилища</span>
+          <p>Обыск жилища гражданина может проводиться только при наличии ордера, выданного Судьёй. Незаконное проникновение в чужой дом является серьёзным правонарушением.</p>
+
+          <span class="article-label">Поправка VII — Защита от чрезмерных наказаний</span>
+          <p>Наказание должно быть соразмерно совершённому правонарушению. Запрещаются пытки, бессрочное заключение без суда и конфискация всего имущества за мелкие нарушения.</p>
+
+          <span class="article-label">Поправка VIII — Равенство перед законом</span>
+          <p>Все граждане Луриксбурга равны перед законом вне зависимости от должности, богатства или времени проживания в городе. Закон един для всех — от Мэра до новоприбывшего.</p>
+
+          <span class="article-label">Поправка IX — Право на выход</span>
+          <p>Любой гражданин имеет право добровольно покинуть Луриксбург и отказаться от гражданства. При этом он забирает только свои <span class="highlight-text">личные вещи</span>: броню, инструменты (меч, топор, кирка, мотыга, копьё, булава), а также те вещи, с которыми он пришёл в город. Постройки и всё остальное имущество остаются собственностью города.</p>
+        </article>
+      </section>
+
+      <section class="section" id="part3">
+        <div class="section-header">
+          <div class="section-number">Часть III</div>
+          <h2 class="section-title">Кодекс штрафов и наказаний</h2>
+          <p class="section-subtitle">Справедливость — основа порядка. Нажмите на категорию, чтобы раскрыть список</p>
+        </div>
+
+        <article class="card">
+          <div class="card-title"><span class="icon">📋</span> Классификация правонарушений</div>
+          <p class="card-lead">Все правонарушения в Луриксбурге делятся на <strong>три категории</strong> по степени тяжести. Валюта штрафов — <span class="highlight-text">АР (Алмазная Руда)</span>.</p>
+
+          <details>
+            <summary>
+              🟢 Мелкие нарушения
+              <span class="severity-badge severity-minor">Штраф 1–5 АР</span>
+            </summary>
+            <div class="details-content">
+              <div class="violation-item">
+                <div class="violation-name"><strong>§ 1.</strong> Мусор и хаотичная застройка</div>
+                <div class="violation-penalty"><em>Оставление случайных блоков, столбов из грязи, незаконченных конструкций.</em><br><strong>Штраф: 1–2 АР</strong> + обязательная уборка территории.</div>
+              </div>
+              <div class="violation-item">
+                <div class="violation-name"><strong>§ 2.</strong> Несанкционированное строительство</div>
+                <div class="violation-penalty"><em>Возведение построек за пределами своего участка без предварительного согласования.</em><br><strong>Штраф: 2–3 АР</strong> + принудительный снос объекта.</div>
+              </div>
+              <div class="violation-item">
+                <div class="violation-name"><strong>§ 3.</strong> Незначительная порча общественного имущества</div>
+                <div class="violation-penalty"><em>Сломанные фонари, убранные блоки с городских дорог и элементов инфраструктуры.</em><br><strong>Штраф: 1–3 АР</strong> + полное восстановление за свой счёт.</div>
+              </div>
+              <div class="violation-item">
+                <div class="violation-name"><strong>§ 4.</strong> Убийство домашних животных</div>
+                <div class="violation-penalty"><em>Умышленное или неосторожное уничтожение чужого питомца или домашнего скота.</em><br><strong>Штраф: 2–5 АР</strong> + выплата полной компенсации владельцу.</div>
+              </div>
+            </div>
+          </details>
+
+          <details>
+            <summary>
+              🟡 Средние нарушения
+              <span class="severity-badge severity-medium">Штраф 5–20 АР</span>
+            </summary>
+            <div class="details-content">
+              <div class="violation-item">
+                <div class="violation-name"><strong>§ 5.</strong> Кража</div>
+                <div class="violation-penalty"><em>Присвоение чужого имущества из сундуков, частных домов или ферм.</em><br><strong>Штраф: 10–15 АР</strong> + полный возврат украденного + 3 дня принудительных общественных работ.</div>
+              </div>
+              <div class="violation-item">
+                <div class="violation-name"><strong>§ 6.</strong> Нападение на гражданина</div>
+                <div class="violation-penalty"><em>Умышленное причинение вреда или нанесение урона другому игроку без летального исхода.</em><br><strong>Штраф: 5–10 АР</strong> + компенсация потерянных вещей и ресурсов.</div>
+              </div>
+              <div class="violation-item">
+                <div class="violation-name"><strong>§ 7.</strong> Мошенничество в торговле</div>
+                <div class="violation-penalty"><em>Обман при сделках, подделка товаров, нечестные цены в магазинах.</em><br><strong>Штраф: 10–20 АР</strong> + полный возврат средств пострадавшему + лишение торговой лицензии города на 7 дней.</div>
+              </div>
+              <div class="violation-item">
+                <div class="violation-name"><strong>§ 8.</strong> Порча имущества (средняя)</div>
+                <div class="violation-penalty"><em>Умышленное повреждение или частичное разрушение чужих построек, ферм или редстоун-механизмов.</em><br><strong>Штраф: 10–15 АР</strong> + полное восстановление объекта за свой счёт.</div>
+              </div>
+              <div class="violation-item">
+                <div class="violation-name"><strong>§ 9.</strong> Незаконное проникновение</div>
+                <div class="violation-penalty"><em>Вход в чужой дом без явного разрешения владельца (включая взлом дверей, окон или стен).</em><br><strong>Штраф: 5–10 АР</strong> + восстановление всех повреждений.</div>
+              </div>
+              <div class="violation-item">
+                <div class="violation-name"><strong>§ 10.</strong> Неподчинение Шерифу</div>
+                <div class="violation-penalty"><em>Сопротивление при законном задержании, бегство от правосудия или отказ выполнять приказы исполнительной власти.</em><br><strong>Штраф: 8–15 АР</strong> + удвоение срока наказания за основное нарушение.</div>
+              </div>
+            </div>
+          </details>
+
+          <details>
+            <summary>
+              🔴 Тяжкие нарушения
+              <span class="severity-badge severity-severe">Штраф 20+ АР / Изгнание</span>
+            </summary>
+            <div class="details-content">
+              <div class="violation-item">
+                <div class="violation-name"><strong>§ 11.</strong> Убийство гражданина</div>
+                <div class="violation-penalty"><em>Умышленное лишение жизни другого игрока на территории города.</em><br><strong>Штраф: 25–40 АР</strong> + полный возврат инвентаря жертве + 7 дней тюремного заключения.</div>
+              </div>
+              <div class="violation-item">
+                <div class="violation-name"><strong>§ 12.</strong> Гриферство / Масштабное разрушение</div>
+                <div class="violation-penalty"><em>Умышленное тотальное уничтожение зданий, городской инфраструктуры, использование лавы или ТНТ.</em><br><strong>Штраф: 30–50 АР</strong> + полное восстановление города + немедленное изгнание при повторном нарушении.</div>
+              </div>
+              <div class="violation-item">
+                <div class="violation-name"><strong>§ 13.</strong> Государственная измена</div>
+                <div class="violation-penalty"><em>Шпионаж в пользу враждебных поселений, саботаж обороны города, заговор против действующей власти.</em><br><strong>Наказание:</strong> Конфискация всего имущества + бессрочное изгнание из города с занесением в Чёрный список.</div>
+              </div>
+              <div class="violation-item">
+                <div class="violation-name"><strong>§ 14.</strong> Массовое убийство</div>
+                <div class="violation-penalty"><em>Умышленное убийство нескольких граждан или организация вооружённого нападения на город.</em><br><strong>Наказание:</strong> Полная конфискация имущества + немедленное изгнание + объявление персоной нон грата.</div>
+              </div>
+              <div class="violation-item">
+                <div class="violation-name"><strong>§ 15.</strong> Кража из городской казны</div>
+                <div class="violation-penalty"><em>Хищение любых средств или ресурсов из казначейства и общих хранилищ Луриксбурга.</em><br><strong>Штраф:</strong> Тройной размер украденного + лишение всех должностей + тюремное заключение.</div>
+              </div>
+              <div class="violation-item">
+                <div class="violation-name"><strong>§ 16.</strong> Осквернение государственного флага и памятников</div>
+                <div class="violation-penalty"><em>Уничтожение, замена или порча городского флага, памятников архитектуры и государственных зданий.</em><br><strong>Штраф: 20–30 АР</strong> + восстановление за свой счёт + 5 дней общественных работ.</div>
+              </div>
+            </div>
+          </details>
+        </article>
+
+        <article class="card">
+          <div class="card-title"><span class="icon">⚠️</span> Особые положения</div>
+          <ul>
+            <li>При <span class="highlight-text">рецидиве</span> (повторном нарушении) штраф увеличивается в 2 раза, при третьем повторении — в 3 раза.</li>
+            <li><span class="highlight-text">Явка с повинной</span> и добровольное возмещение ущерба снижают штраф на 30–50%.</li>
+            <li><span class="highlight-text">Содействие правосудию</span> (сдача сообщника, предоставление доказательств) может уменьшить наказание.</li>
+            <li>Должностные лица, совершившие преступления, несут <span class="highlight-text">двойную ответственность</span> — как за нарушение закона, так и за злоупотребление властью.</li>
+            <li>Мэр имеет право <span class="highlight-text">помилования</span> в исключительных случаях.</li>
+          </ul>
+        </article>
+      </section>
+    </div>
+
+    <!-- ==================== ВКЛАДКА: ЭКОНОМИКА ==================== -->
+    <div class="page-section" id="page-economy" hidden>
+
+      <section class="section" id="part4">
+        <div class="section-header">
+          <div class="section-number">Часть IV</div>
+          <h2 class="section-title">Экономический кодекс</h2>
+          <p class="section-subtitle">Финансовая система и экономические правила города</p>
+        </div>
+
+        <article class="card">
+          <div class="card-title"><span class="icon">🏦</span> Городская казна</div>
+
+          <span class="article-label">Статья 1 — Условия открытия казны</span>
+          <p>Городская казна Луриксбурга <span class="highlight-text">не функционирует</span> до момента победы над Драконом Края. После убийства Дракона будет построено <span class="highlight-text">Здание Казначейства</span> по специальному адресу, где граждане смогут вносить пожертвования.</p>
+
+          <span class="article-label">Статья 2 — Добровольные взносы</span>
+          <p>Все взносы в казну являются <span class="highlight-text">полностью добровольными</span>. Ни один гражданин не обязан платить налоги или сборы. Однако активные жертвователи могут получить почётные звания и благодарность от города.</p>
+
+          <span class="article-label">Статья 3 — Расходование казны</span>
+          <p>После открытия средства городской казны будут расходоваться на:</p>
+          <ul>
+            <li>Строительство и ремонт дорог, мостов, стен;</li>
+            <li>Содержание общественных ферм и зданий;</li>
+            <li>Закупку ресурсов для обороны города;</li>
+            <li>Организацию городских мероприятий и турниров.</li>
+          </ul>
+          <p class="card-note-top">Мэр обязан вести открытую отчётность по казне и предоставлять Совету финансовые сводки.</p>
+        </article>
+
+        <article class="card">
+          <div class="card-title"><span class="icon">🏪</span> Торговля и предпринимательство</div>
+
+          <span class="article-label">Статья 4 — Свободный рынок</span>
+          <p>Луриксбург поддерживает принципы <span class="highlight-text">свободной торговли</span>. Каждый гражданин имеет право:</p>
+          <ul>
+            <li>Открывать магазины и торговые точки на своём участке;</li>
+            <li>Устанавливать собственные цены на товары и услуги;</li>
+            <li>Заключать торговые соглашения с другими гражданами и поселениями;</li>
+            <li>Нанимать работников и создавать торговые компании.</li>
+          </ul>
+
+          <span class="article-label">Статья 5 — Ограничения в торговле</span>
+          <p>Запрещается:</p>
+          <ul>
+            <li>Продажа заведомо бракованных или поддельных товаров;</li>
+            <li>Ценовой сговор с целью искусственного завышения цен;</li>
+            <li>Торговля краденым имуществом;</li>
+            <li>Блокировка доступа к общественным ресурсам ради наживы.</li>
+          </ul>
+        </article>
+      </section>
+
+      <section class="section" id="oath">
+        <div class="section-header">
+          <div class="section-number">Священный обряд</div>
+          <h2 class="section-title">Клятва верности</h2>
+          <p class="section-subtitle">Каждый новый гражданин произносит эту клятву перед лицом города</p>
+        </div>
+
+        <div class="oath-scroll">
+          <div class="oath-title">Клятва гражданина Луриксбурга</div>
+          <div class="oath-divider"></div>
+          <div class="oath-text" id="oathText">
+            <strong>«Я, вступая в ряды граждан великого города Луриксбурга,</strong><br>
+            торжественно клянусь чтить и соблюдать Устав и законы города,<br>
+            уважать права и свободы своих сограждан,<br>
+            защищать Луриксбург от врагов внешних и внутренних,<br>
+            вносить честный вклад в процветание и развитие нашего общего дома,<br>
+            хранить верность идеалам справедливости, свободы и братства,<br>
+            и никогда не предавать доверие, оказанное мне городом и его жителями.<br><br>
+            <strong>Да будет моё слово крепче обсидиана,<br>
+            а верность — неугасима, как пламя Незера.</strong><br><br>
+            <strong>Во имя Луриксбурга — ныне и вовеки!»</strong>
+          </div>
+          <div class="oath-divider"></div>
+          <div class="oath-signature">— Произносится у Зала Совета, положив руку на Устав города —</div>
+          <button class="btn-copy" id="btnCopyOath" type="button">📋 Скопировать текст клятвы</button>
+        </div>
+      </section>
+
+      <section class="section">
+        <article class="card card-centered">
+          <div class="card-title card-title-centered"><span class="icon">📝</span> Заключительные положения</div>
+          <p class="card-centered-text">Настоящий Устав вступает в силу с момента его публикации и обязателен для всех лиц, находящихся на территории Луриксбурга. Изменения и дополнения вносятся решением Мэра при одобрении Городского Совета.</p>
+          <p class="motto">E PLURIBUS UNUM — ИЗ МНОГИХ — ЕДИНОЕ</p>
+        </article>
+      </section>
+    </div>
+
+    <!-- ==================== ВКЛАДКА: СООБЩЕСТВО ==================== -->
+    <div class="page-section" id="page-community" hidden>
+
+      <section class="section" id="citizens">
+        <div class="section-header">
+          <div class="section-number">Реестр</div>
+          <h2 class="section-title">Жители Луриксбурга</h2>
+          <p class="section-subtitle">Официальный список граждан города</p>
+        </div>
+
+        <article class="card">
+          <div class="card-title-row">
+            <div class="card-title"><span class="icon">🏘️</span> Граждане города</div>
+            <div class="row-gap">
+              <a class="btn-gold btn-sm" href="https://t.me/lyrkaa_bot?start=reg" target="_blank" rel="noopener noreferrer">✏️ Стать жителем</a>
+              <a class="btn-gold ghost btn-sm" href="https://t.me/lyrkaa_bot?start=skin" target="_blank" rel="noopener noreferrer">🎨 Свой скин</a>
+            </div>
+          </div>
+          <div id="citizensList"><div class="citizens-empty"><span class="loading-spinner"></span> Загрузка...</div></div>
+
+          <div id="addCitizenWrap" class="admin-divider" hidden>
+            <div class="admin-form-label">➕ Добавить жителя (только для администрации)</div>
             <div class="add-citizen-form">
               <input type="text" id="newCitizenName" placeholder="Игровой ник нового жителя" maxlength="20">
-              <select id="newCitizenPost" style="padding:12px 14px; background:rgba(0,0,0,0.4); border:1px solid rgba(212,175,55,0.18); border-radius:10px; color:var(--text-primary); font-family:'Inter',sans-serif; font-size:0.9rem; outline:none;">
+              <select id="newCitizenPost" class="form-select">
                 <option value="citizen">Житель</option>
                 <option value="mayor">Мэр</option>
                 <option value="deputy">Зам</option>
                 <option value="sheriff">Шериф</option>
                 <option value="judge">Судья</option>
               </select>
-              <button class="btn-gold" onclick="addCitizen()">Добавить</button>
+              <button class="btn-gold" id="addCitizenBtn" type="button">Добавить</button>
             </div>
           </div>
+        </article>
+      </section>
+
+      <section class="section" id="blacklist">
+        <div class="section-header">
+          <div class="section-number">Позор</div>
+          <h2 class="section-title">Чёрный список</h2>
+          <p class="section-subtitle">Игроки, лишённые привилегий за нарушения</p>
         </div>
-      </div>
-    </section>
 
-    <!-- ==================== ЧЁРНЫЙ СПИСОК ==================== -->
-    <section class="section" id="blacklist">
-      <div class="section-header">
-        <div class="section-number">Позор</div>
-        <h2 class="section-title">Чёрный список</h2>
-        <p class="section-subtitle">Игроки, лишённые привилегий за нарушения</p>
-      </div>
+        <article class="card">
+          <div class="card-title"><span class="icon">🚫</span> Заблокированные игроки</div>
+          <p class="card-hint">Игроки из чёрного списка не могут оставлять оценки города.</p>
+          <div id="blacklistList"><div class="citizens-empty"><span class="loading-spinner"></span> Загрузка...</div></div>
 
-      <div class="card">
-        <div class="card-title"><span class="icon">🚫</span> Заблокированные игроки</div>
-        <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:16px;">Игроки из чёрного списка не могут оставлять оценки города.</p>
-        <div id="blacklistList"><div class="citizens-empty"><span class="loading-spinner"></span> Загрузка...</div></div>
-
-        <!-- Admin-only: add to blacklist -->
-        <div id="addBlacklistWrap" style="display:none;">
-          <div style="border-top: 1px solid rgba(239,83,80,0.15); margin-top: 20px; padding-top: 20px;">
-            <div style="color:#EF5350; font-size:0.7rem; font-weight:700; letter-spacing:1px; text-transform:uppercase; margin-bottom: 10px;">🚫 Добавить в чёрный список (только для админа)</div>
+          <div id="addBlacklistWrap" class="admin-divider admin-divider-danger" hidden>
+            <div class="admin-form-label admin-form-label-danger">🚫 Добавить в чёрный список (только для администрации)</div>
             <div class="add-citizen-form">
               <input type="text" id="blacklistName" placeholder="Игровой ник" maxlength="20">
-              <input type="text" id="blacklistReason" placeholder="Причина (необязательно)" maxlength="100" style="flex:2;">
-              <button class="btn-gold" style="background:linear-gradient(135deg,#B71C1C,#C62828); border-color:#E53935;" onclick="addToBlacklist()">Добавить</button>
+              <input type="text" id="blacklistReason" class="flex-2" placeholder="Причина (необязательно)" maxlength="100">
+              <button class="btn-gold btn-danger" id="addBlacklistBtn" type="button">Добавить</button>
             </div>
           </div>
+        </article>
+      </section>
+
+      <section class="section" id="ratings">
+        <div class="section-header">
+          <div class="section-number">Глас народа</div>
+          <h2 class="section-title">Оценка города</h2>
+          <p class="section-subtitle">Оцените основной закон Луриксбурга от 1 до 5 звёзд</p>
         </div>
-      </div>
-    </section>
 
-    <!-- ==================== ОЦЕНКИ ==================== -->
-    <section class="section" id="ratings">
-      <div class="section-header">
-        <div class="section-number">Глас народа</div>
-        <h2 class="section-title">Оценка города</h2>
-        <p class="section-subtitle">Оцените основной закон Луриксбурга от 1 до 5 звёзд</p>
-      </div>
+        <article class="card">
+          <div class="auth-bar" id="authBar"></div>
 
-      <div class="card">
-        <!-- Auth bar -->
-        <div class="auth-bar" id="authBar"></div>
-
-        <!-- Summary -->
-        <div class="rating-summary">
-          <div class="avg-score" id="avgScore">—</div>
-          <div class="avg-meta">
-            <div class="avg-stars" id="avgStars">☆☆☆☆☆</div>
-            <div class="avg-count" id="avgCount">Загрузка...</div>
+          <div class="rating-summary">
+            <div class="avg-score" id="avgScore">—</div>
+            <div class="avg-meta">
+              <div class="avg-stars" id="avgStars">☆☆☆☆☆</div>
+              <div class="avg-count" id="avgCount">Загрузка...</div>
+            </div>
           </div>
-        </div>
 
-        <div class="bars" id="bars"></div>
-      </div>
+          <div class="bars" id="bars"></div>
+        </article>
 
-      <!-- Rating form -->
-      <div class="card">
-        <div class="card-title"><span class="icon">⭐</span> Оставить оценку</div>
-        <div id="rateArea"></div>
-      </div>
+        <article class="card">
+          <div class="card-title"><span class="icon">⭐</span> Оставить оценку</div>
+          <div id="rateArea"></div>
+        </article>
 
-      <!-- Reviews -->
-      <div class="card">
-        <div class="card-title"><span class="icon">🗳️</span> Отзывы граждан</div>
-        <div id="reviewList"><div class="empty-note"><span class="loading-spinner"></span> Загрузка отзывов...</div></div>
-      </div>
-    </section>
-
-    </div><!-- /page-community -->
+        <article class="card">
+          <div class="card-title"><span class="icon">🗳️</span> Отзывы граждан</div>
+          <div id="reviewList"><div class="empty-note"><span class="loading-spinner"></span> Загрузка отзывов...</div></div>
+        </article>
+      </section>
+    </div>
 
   </main>
 
-  <!-- ===== AUTH MODAL ===== -->
-  <div class="modal" id="authModal">
+  <!-- Модальное окно: Вход / Регистрация -->
+  <div class="modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
     <div class="modal-box">
-      <button class="modal-close" onclick="closeAuth()">×</button>
+      <button class="modal-close" type="button" data-close-modal="authModal" aria-label="Закрыть">×</button>
       <div class="modal-title" id="authTitle">Регистрация</div>
       <div class="modal-sub" id="authSub">Станьте гражданином, чтобы оценить город</div>
 
@@ -572,185 +544,125 @@
         <input type="password" id="inpPass" placeholder="Минимум 6 символов" autocomplete="current-password" maxlength="40">
       </div>
 
-      <!-- Honeypot: невидимое поле-ловушка для ботов (люди его не видят и не заполняют) -->
       <div class="honeypot" aria-hidden="true">
         <label for="hpField">Не заполняйте это поле</label>
         <input type="text" id="hpField" name="website" tabindex="-1" autocomplete="off">
       </div>
 
       <div class="modal-error" id="authError"></div>
-
-      <button class="btn-gold" style="width:100%; padding:14px;" id="authSubmit">Зарегистрироваться</button>
-
-      <div class="modal-switch" id="authSwitch">
-        Уже гражданин? <span onclick="setAuthMode('login')">Войти</span>
-      </div>
+      <button class="btn-gold btn-full" id="authSubmit" type="button">Зарегистрироваться</button>
+      <div class="modal-switch" id="authSwitch"></div>
     </div>
   </div>
 
-  <!-- ===== PROFILE MODAL ===== -->
-  <div class="modal" id="profileModal">
-    <div class="modal-box">
-      <button class="modal-close" onclick="closeProfile()">×</button>
-      <div class="modal-title">⚙️ Настройки профиля</div>
-      <div class="modal-sub">Управление аккаунтом гражданина</div>
-
-      <!-- User Info -->
-      <div style="text-align:center; padding: 20px 0; border-bottom: 1px solid rgba(212,175,55,0.15); margin-bottom: 20px;">
-        <div class="nav-user-avatar" style="width:60px; height:60px; font-size:1.5rem; margin: 0 auto 12px;">
-          <span id="profileAvatar">?</span>
-        </div>
-        <div style="color:var(--gold-light); font-size:1.2rem; font-weight:700;" id="profileName">Гражданин</div>
-        <div style="color:var(--text-muted); font-size:0.8rem; margin-top:4px;" id="profileRole">Пользователь</div>
-      </div>
-
-      <!-- Change Password Section -->
-      <div style="margin-bottom: 20px;">
-        <div style="color:var(--gold); font-size:0.75rem; font-weight:700; letter-spacing:1px; text-transform:uppercase; margin-bottom: 16px;">
-          🔐 Смена пароля
-        </div>
-
-        <div class="field">
-          <label for="newPass1">Новый пароль</label>
-          <input type="password" id="newPass1" placeholder="Минимум 6 символов" autocomplete="new-password" maxlength="40">
-        </div>
-        <div class="field">
-          <label for="newPass2">Повторите новый пароль</label>
-          <input type="password" id="newPass2" placeholder="Повторите пароль" autocomplete="new-password" maxlength="40">
-        </div>
-
-        <div class="modal-error" id="profileError"></div>
-        <div class="modal-success" id="profileSuccess" style="color:#81C784; font-size:0.85rem; text-align:center; min-height:20px; margin-bottom:8px;"></div>
-
-        <button class="btn-gold" style="width:100%; padding:12px;" id="savePassBtn" onclick="changePassword()">
-          🔑 Сохранить новый пароль
-        </button>
-      </div>
-
-      <!-- Logout Button -->
-      <div style="border-top: 1px solid rgba(212,175,55,0.15); padding-top: 20px; text-align:center;">
-        <button class="btn-gold ghost" style="padding: 10px 30px;" onclick="logoutFromProfile()">
-          🚪 Выйти из аккаунта
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===== SETTINGS MODAL ===== -->
-  <div class="modal" id="settingsModal">
+  <!-- Модальное окно: Настройки -->
+  <div class="modal" id="settingsModal" role="dialog" aria-modal="true" aria-label="Настройки">
     <div class="modal-box settings-box">
-      <button class="modal-close" onclick="closeSettings()">×</button>
+      <button class="modal-close" type="button" data-close-modal="settingsModal" aria-label="Закрыть">×</button>
       <div class="modal-title">⚙️ Настройки</div>
       <div class="modal-sub">Аккаунт, тема оформления и связь с администрацией</div>
       <div class="settings-tabs">
-        <button class="settings-tab active" data-tab="account" onclick="switchSettingsTab('account')">👤 Аккаунт</button>
-        <button class="settings-tab" data-tab="theme" onclick="switchSettingsTab('theme')">🎨 Тема</button>
-        <button class="settings-tab" data-tab="support" onclick="switchSettingsTab('support')">✉️ Обращения</button>
+        <button class="settings-tab active" type="button" data-tab="account">👤 Аккаунт</button>
+        <button class="settings-tab" type="button" data-tab="theme">🎨 Тема</button>
+        <button class="settings-tab" type="button" data-tab="support">✉️ Обращения</button>
       </div>
       <div class="settings-pane" id="settings-account"></div>
-      <div class="settings-pane" id="settings-theme" style="display:none;"><div class="theme-grid" id="themeGrid"></div></div>
-      <div class="settings-pane" id="settings-support" style="display:none;"><div id="supportRoot"></div></div>
+      <div class="settings-pane" id="settings-theme" hidden><div class="theme-grid" id="themeGrid"></div></div>
+      <div class="settings-pane" id="settings-support" hidden><div id="supportRoot"></div></div>
     </div>
   </div>
 
-  <!-- ===== ROLE MANAGER MODAL (staff only) ===== -->
-  <div class="modal" id="roleModal">
+  <!-- Модальное окно: Управление пользователями -->
+  <div class="modal" id="roleModal" role="dialog" aria-modal="true" aria-labelledby="roleModalTitle">
     <div class="modal-box role-modal-box">
-      <button class="modal-close" onclick="closeRoleManager()">×</button>
+      <button class="modal-close" type="button" data-close-modal="roleModal" aria-label="Закрыть">×</button>
       <div class="modal-title" id="roleModalTitle">👑 Управление ролями</div>
       <div class="modal-sub" id="roleModalSub">Смена ролей, теги и блокировка — прямо из списка</div>
 
-      <!-- Stats -->
       <div class="role-stats" id="roleStats"></div>
+      <input type="text" id="roleSearch" class="role-search" placeholder="🔍 Поиск по нику..." maxlength="30">
 
-      <!-- Search -->
-      <input type="text" id="roleSearch" class="role-search" placeholder="🔍 Поиск по нику..." oninput="filterRoleUsers()" maxlength="30">
-
-      <!-- Users list -->
       <div class="reg-users-scroll" id="regUsersList">
         <div class="citizens-empty"><span class="loading-spinner"></span> Загрузка...</div>
       </div>
 
-      <!-- Custom tag section (показывается при нажатии ✏️ у игрока) -->
-      <div id="roleAssignWrap" style="display:none;">
-        <div style="border-top: 1px solid rgba(212,175,55,0.15); margin-top: 20px; padding-top: 20px;">
-          <div style="color:var(--gold); font-size:0.7rem; font-weight:700; letter-spacing:1px; text-transform:uppercase; margin-bottom: 12px;">🏷️ Кастомный тег</div>
-          <div class="field">
-            <label for="tagNick">Ник игрока</label>
-            <input type="text" id="tagNick" placeholder="Кому назначить тег" maxlength="20">
-          </div>
-          <div class="field">
-            <label for="tagText">Текст тега</label>
-            <input type="text" id="tagText" placeholder="Например: VIP, Строитель, Легенда" maxlength="20">
-          </div>
-          <div class="field">
-            <label>Цвет тега</label>
-            <div class="custom-tag-colors" id="tagColors">
-              <div class="tag-color-btn selected" data-color="#E040FB" style="background:#E040FB;" onclick="pickTagColor(this)"></div>
-              <div class="tag-color-btn" data-color="#64B5F6" style="background:#64B5F6;" onclick="pickTagColor(this)"></div>
-              <div class="tag-color-btn" data-color="#81C784" style="background:#81C784;" onclick="pickTagColor(this)"></div>
-              <div class="tag-color-btn" data-color="#FFB74D" style="background:#FFB74D;" onclick="pickTagColor(this)"></div>
-              <div class="tag-color-btn" data-color="#FF7043" style="background:#FF7043;" onclick="pickTagColor(this)"></div>
-              <div class="tag-color-btn" data-color="#EF5350" style="background:#EF5350;" onclick="pickTagColor(this)"></div>
-              <div class="tag-color-btn" data-color="#FFD700" style="background:#FFD700;" onclick="pickTagColor(this)"></div>
-              <div class="tag-color-btn" data-color="#FFFFFF" style="background:#FFFFFF;" onclick="pickTagColor(this)"></div>
-            </div>
-          </div>
-          <div style="display:flex; gap:8px;">
-            <button class="btn-gold" style="flex:1; padding:12px;" onclick="assignCustomTag()">🏷️ Назначить тег</button>
-            <button class="btn-gold ghost" style="padding:12px;" onclick="removeCustomTag()">Убрать тег</button>
-          </div>
-          <div class="modal-error" id="tagError" style="margin-top:8px;"></div>
-          <div class="modal-success" id="tagSuccess" style="color:#81C784; font-size:0.85rem; text-align:center; min-height:18px; margin-top:6px;"></div>
+      <div id="roleAssignWrap" class="admin-divider" hidden>
+        <div class="admin-form-label">🏷️ Кастомный тег</div>
+        <div class="field">
+          <label for="tagNick">Ник игрока</label>
+          <input type="text" id="tagNick" placeholder="Кому назначить тег" maxlength="20">
         </div>
+        <div class="field">
+          <label for="tagText">Текст тега</label>
+          <input type="text" id="tagText" placeholder="Например: VIP, Строитель, Легенда" maxlength="20">
+        </div>
+        <div class="field">
+          <label>Цвет тега</label>
+          <div class="custom-tag-colors" id="tagColors">
+            <button class="tag-color-btn selected" type="button" data-color="#b06cff" style="background:#b06cff;" aria-label="Фиолетовый"></button>
+            <button class="tag-color-btn" type="button" data-color="#64B5F6" style="background:#64B5F6;" aria-label="Голубой"></button>
+            <button class="tag-color-btn" type="button" data-color="#81C784" style="background:#81C784;" aria-label="Зелёный"></button>
+            <button class="tag-color-btn" type="button" data-color="#FFB74D" style="background:#FFB74D;" aria-label="Оранжевый"></button>
+            <button class="tag-color-btn" type="button" data-color="#FF7043" style="background:#FF7043;" aria-label="Коралловый"></button>
+            <button class="tag-color-btn" type="button" data-color="#EF5350" style="background:#EF5350;" aria-label="Красный"></button>
+            <button class="tag-color-btn" type="button" data-color="#FFD700" style="background:#FFD700;" aria-label="Золотой"></button>
+            <button class="tag-color-btn" type="button" data-color="#FFFFFF" style="background:#FFFFFF;" aria-label="Белый"></button>
+          </div>
+        </div>
+        <div class="row-gap">
+          <button class="btn-gold flex-1" id="assignTagBtn" type="button">🏷️ Назначить тег</button>
+          <button class="btn-gold ghost" id="removeTagBtn" type="button">Убрать тег</button>
+        </div>
+        <div class="modal-error" id="tagError"></div>
+        <div class="modal-success" id="tagSuccess"></div>
       </div>
     </div>
   </div>
 
-  <!-- ===== CHANGELOG MODAL ===== -->
-  <div class="modal" id="changelogModal">
-    <div class="modal-box" style="max-width: 600px;">
-      <button class="modal-close" onclick="closeChangelog()">×</button>
+  <!-- Модальное окно: Профиль жителя и скин -->
+  <div class="modal" id="citizenModal" role="dialog" aria-modal="true" aria-labelledby="citizenModalName">
+    <div class="modal-box citizen-modal-box">
+      <button class="modal-close" type="button" data-close-modal="citizenModal" aria-label="Закрыть">×</button>
+      <div id="citizenModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Модальное окно: История обновлений -->
+  <div class="modal" id="changelogModal" role="dialog" aria-modal="true" aria-label="История обновлений">
+    <div class="modal-box changelog-box">
+      <button class="modal-close" type="button" data-close-modal="changelogModal" aria-label="Закрыть">×</button>
       <div class="modal-title">📋 История обновлений</div>
       <div class="modal-sub">Сводка всех изменений сайта</div>
       <div class="changelog-scroll" id="changelogList"></div>
     </div>
   </div>
 
-  <!-- FIREBASE SDK -->
-  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
-
-  
-
-  <!-- FOOTER -->
+  <!-- Подвал -->
   <footer class="footer">
-    <div class="scroll-indicator" onclick="window.scrollTo({top:0,behavior:'smooth'})" style="position:relative; left:auto; bottom:auto; transform:none; margin: 0 auto 20px; animation:none;">
-      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" style="transform:rotate(180deg);">
+    <button class="scroll-indicator scroll-up" id="scrollTopFooterBtn" type="button" aria-label="Наверх">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round">
         <polyline points="6 9 12 15 18 9"></polyline>
       </svg>
-    </div>
+    </button>
     <p>★ <span class="gold">ЛУРИКСБУРГ</span> ★ Город свободных людей ★ Minecraft SMP ★</p>
-    <p style="margin-top:8px;">Конституция утверждена основателями города</p>
+    <p class="footer-sub">Устав утверждён основателями города</p>
   </footer>
 
-  <!-- BACK TO TOP -->
-  <button class="back-to-top" id="backToTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
-
-  <!-- FLOATING CONTENTS -->
-  <button class="toc-fab" id="tocFab" onclick="toggleTocPanel()" title="Содержание">☰</button>
+  <!-- Плавающие кнопки -->
+  <button class="back-to-top" id="backToTop" type="button" aria-label="Наверх">↑</button>
+  <button class="toc-fab" id="tocFab" type="button" title="Содержание" aria-label="Содержание">☰</button>
   <div class="toc-panel" id="tocPanel">
     <div class="toc-panel-title">Содержание</div>
     <div id="tocPanelList"></div>
   </div>
 
-  <!-- TOAST -->
-  <div class="toast" id="toast">✅ Текст клятвы скопирован!</div>
+  <!-- Тост-уведомление -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  
-
-  
-  <script src="script.js?v=20260912c"></script>
+  <!-- Firebase Compat SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
