@@ -63,6 +63,15 @@
 
   const CHANGELOG = [
     {
+      version: 'v0.7.0',
+      date: '24 дек. 2026',
+      items: [
+        'Настройки города для администрации (вкладка «🏙️ Город» в Настройках и команды /site в боте): IP, версия, объявление и координаты до 5 городов',
+        'Автоматическая синхронизация координат и объявления между сайтом и темой «Информация» в Telegram',
+        'Кнопка копирования координат (X Y Z) и IP сервера в один клик',
+      ],
+    },
+    {
       version: 'v0.6.0',
       date: '24 дек. 2026',
       items: [
@@ -125,6 +134,7 @@
     ratings: [],
     citizens: [],
     blacklist: [],
+    siteSettings: { cities: [], serverIp: '', serverVersion: '', announcement: '' },
     usersCache: {},
     roleUsers: [],
     roleFilter: 'all',
@@ -796,6 +806,8 @@
       authBtn.innerHTML = '<span class="auth-icon">👤</span><span class="auth-text">Войти</span>';
     }
     $('staffUsersBtn').hidden = !(state.currentUser && isStaff());
+    const cityTab = $('settingsCityTab');
+    if (cityTab) cityTab.hidden = !(state.currentUser && isStaff());
   }
 
   /* ==================== ЖИТЕЛИ (REAL-TIME) ==================== */
@@ -1430,18 +1442,189 @@
   }
 
   function switchSettingsTab(tab) {
+    if (tab === 'city' && !isStaff()) tab = 'account';
     state.settingsTab = tab;
     document.querySelectorAll('.settings-tab').forEach((b) => {
       b.classList.toggle('active', b.dataset.tab === tab);
     });
-    ['account', 'theme', 'support'].forEach((t) => {
+    ['account', 'theme', 'support', 'city'].forEach((t) => {
       const pane = $('settings-' + t);
       if (pane) pane.hidden = t !== tab;
     });
     if (tab === 'account') renderSettingsAccount();
     if (tab === 'theme') renderThemeGrid();
     if (tab === 'support') renderSupport();
+    if (tab === 'city') renderSettingsCity();
   }
+
+  const DIM_LABELS = { overworld: 'Обычный мир', nether: 'Незер', end: 'Энд' };
+
+  async function copyText(text, msg) {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const area = document.createElement('textarea');
+      area.value = text;
+      document.body.appendChild(area);
+      area.select();
+      document.execCommand('copy');
+      area.remove();
+    }
+    showToast(msg || '📋 Скопировано!');
+  }
+
+  function renderSiteSettingsPublic() {
+    const s = state.siteSettings || {};
+    const annEl = $('siteAnnouncement');
+    const ann = String(s.announcement || '').trim();
+    if (annEl) {
+      annEl.hidden = !ann;
+      annEl.textContent = ann ? `📢 ${ann}` : '';
+    }
+
+    const sec = $('locations');
+    const metaRow = $('serverMetaRow');
+    const list = $('locationsList');
+    const cities = Array.isArray(s.cities) ? s.cities : [];
+    const ip = String(s.serverIp || '').trim();
+    const ver = String(s.serverVersion || '').trim();
+
+    if (!sec || !metaRow || !list) return;
+    if (!cities.length && !ip && !ver) {
+      sec.hidden = true;
+      return;
+    }
+    sec.hidden = false;
+
+    const chips = [];
+    if (ip) {
+      chips.push(
+        `<div class="server-chip">IP: <code>${esc(ip)}</code>` +
+        `<button class="server-chip-btn" type="button" data-copy-val="${esc(ip)}" data-copy-msg="📋 IP скопирован">Копировать</button></div>`
+      );
+    }
+    if (ver) {
+      chips.push(`<div class="server-chip">Версия: <code>${esc(ver)}</code></div>`);
+    }
+    metaRow.hidden = !chips.length;
+    metaRow.innerHTML = chips.join('');
+
+    list.innerHTML = cities
+      .map((ct) => {
+        const coords = `${ct.x} ${ct.y} ${ct.z}`;
+        const dim = DIM_LABELS[ct.dimension] || 'Обычный мир';
+        return (
+          `<div class="location-card">` +
+          `<div class="location-head"><span class="location-name">${esc(ct.name)}</span><span class="location-dim">${esc(dim)}</span></div>` +
+          `<div class="coords-mono">${esc(coords)}</div>` +
+          `<button class="location-copy" type="button" data-copy-val="${esc(coords)}" data-copy-msg="📋 Координаты скопированы">📋 Копировать</button>` +
+          `</div>`
+        );
+      })
+      .join('');
+  }
+
+  $('locations')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-copy-val]');
+    if (btn) copyText(btn.dataset.copyVal, btn.dataset.copyMsg);
+  });
+
+  function renderSettingsCity() {
+    const root = $('settingsCityRoot');
+    if (!root || !isStaff()) return;
+    const s = state.siteSettings || {};
+    const cities = Array.isArray(s.cities) ? s.cities : [];
+
+    const citiesHtml = cities.length
+      ? cities
+          .map(
+            (ct, i) =>
+              `<div class="city-row">` +
+              `<div class="city-row-info"><strong>${esc(ct.name)}</strong> · <code>${esc(ct.x)} ${esc(ct.y)} ${esc(ct.z)}</code> · ${esc(DIM_LABELS[ct.dimension] || 'Обычный мир')}</div>` +
+              `<button class="reg-action danger" type="button" data-del-city="${i}" title="Удалить">🗑️</button></div>`
+          )
+          .join('')
+      : '<div class="settings-note" style="padding:10px;">Координаты городов пока не добавлены</div>';
+
+    root.innerHTML =
+      `<div class="settings-section-label">🌐 Сервер и объявление</div>` +
+      `<div class="field"><label for="setServerIp">IP сервера</label><input type="text" id="setServerIp" maxlength="80" placeholder="Например: play.lyramc.ru" value="${esc(s.serverIp || '')}"></div>` +
+      `<div class="field"><label for="setServerVer">Версия</label><input type="text" id="setServerVer" maxlength="40" placeholder="Например: 1.21.4" value="${esc(s.serverVersion || '')}"></div>` +
+      `<div class="field"><label for="setAnnouncement">Объявление вверху сайта (пусто — скрыто)</label><input type="text" id="setAnnouncement" maxlength="200" placeholder="Например: Набор жителей открыт" value="${esc(s.announcement || '')}"></div>` +
+      `<button class="btn-gold btn-full" type="button" data-city-act="save-meta">💾 Сохранить параметры</button>` +
+      `<div class="settings-section-label">📍 Города и координаты (${cities.length}/5)</div>` +
+      citiesHtml +
+      (cities.length < 5
+        ? `<div class="admin-divider">` +
+          `<div class="field"><label for="cityNewName">Название города</label><input type="text" id="cityNewName" maxlength="32" placeholder="Например: Луриксбург"></div>` +
+          `<div class="city-coords-grid">` +
+          `<input type="text" id="cityNewX" inputmode="numeric" placeholder="X">` +
+          `<input type="text" id="cityNewY" inputmode="numeric" placeholder="Y">` +
+          `<input type="text" id="cityNewZ" inputmode="numeric" placeholder="Z"></div>` +
+          `<div class="field"><select id="cityNewDim" class="settings-select">` +
+          `<option value="overworld">Обычный мир</option><option value="nether">Незер</option><option value="end">Энд</option></select></div>` +
+          `<div class="modal-error" id="cityError"></div>` +
+          `<button class="btn-gold btn-full" type="button" data-city-act="add-city">➕ Добавить координаты</button></div>`
+        : '<div class="settings-note" style="padding:10px;">Достигнут лимит: 5 городов</div>');
+  }
+
+  $('settingsCityRoot')?.addEventListener('click', async (e) => {
+    if (!isStaff()) return;
+    const act = e.target.closest('[data-city-act]')?.dataset.cityAct;
+    if (act === 'save-meta') {
+      try {
+        await db.collection('site_settings').doc('main').set(
+          {
+            serverIp: $('setServerIp').value.trim(),
+            serverVersion: $('setServerVer').value.trim(),
+            announcement: $('setAnnouncement').value.trim(),
+          },
+          { merge: true }
+        );
+        showToast('✅ Настройки сохранены');
+        writeLog('site_settings', 'Обновлены IP/версия/объявление');
+      } catch (err) {
+        showToast(`❌ Ошибка: ${err.message || err.code}`, true);
+      }
+      return;
+    }
+    if (act === 'add-city') {
+      const name = $('cityNewName').value.trim();
+      const x = parseInt($('cityNewX').value.trim(), 10);
+      const y = parseInt($('cityNewY').value.trim(), 10);
+      const z = parseInt($('cityNewZ').value.trim(), 10);
+      const dimension = $('cityNewDim').value;
+      const errEl = $('cityError');
+      errEl.textContent = '';
+      if (!name) { errEl.textContent = 'Введите название города'; return; }
+      if ([x, y, z].some((n) => Number.isNaN(n))) { errEl.textContent = 'X, Y, Z должны быть числами'; return; }
+      const cities = Array.isArray(state.siteSettings.cities) ? state.siteSettings.cities.slice() : [];
+      if (cities.length >= 5) { errEl.textContent = 'Лимит: максимум 5 городов'; return; }
+      cities.push({ name, x, y, z, dimension });
+      try {
+        await db.collection('site_settings').doc('main').set({ cities }, { merge: true });
+        showToast(`📍 Город «${name}» добавлен`);
+        writeLog('city_add', `${name}: ${x} ${y} ${z}`);
+      } catch (err) {
+        errEl.textContent = err.message || err.code;
+      }
+      return;
+    }
+    const delBtn = e.target.closest('[data-del-city]');
+    if (delBtn) {
+      const idx = Number(delBtn.dataset.delCity);
+      const cities = Array.isArray(state.siteSettings.cities) ? state.siteSettings.cities.slice() : [];
+      const removed = cities.splice(idx, 1)[0];
+      if (!removed || !confirm(`Удалить город «${removed.name}»?`)) return;
+      try {
+        await db.collection('site_settings').doc('main').set({ cities }, { merge: true });
+        showToast(`🗑️ Город «${removed.name}» удалён`);
+        writeLog('city_del', removed.name);
+      } catch (err) {
+        showToast(`❌ Ошибка: ${err.message || err.code}`, true);
+      }
+    }
+  });
 
   $('openSettingsBtn').addEventListener('click', () => openSettings('account'));
   document.querySelectorAll('.settings-tab').forEach((btn) => {
@@ -1930,6 +2113,7 @@
   /* ==================== ОБНОВЛЕНИЕ UI И REAL-TIME ==================== */
   function refreshAllUi() {
     updateNavButtons();
+    renderSiteSettingsPublic();
     renderAuthBar();
     renderCitizens();
     renderBlacklist();
@@ -1939,6 +2123,22 @@
   }
 
   function startListeners() {
+    db.collection('site_settings').doc('main').onSnapshot(
+      (doc) => {
+        const d = doc.exists ? doc.data() || {} : {};
+        state.siteSettings = {
+          cities: Array.isArray(d.cities) ? d.cities : [],
+          serverIp: String(d.serverIp || ''),
+          serverVersion: String(d.serverVersion || ''),
+          announcement: String(d.announcement || ''),
+        };
+        renderSiteSettingsPublic();
+        if (state.settingsTab === 'city' && $('settingsModal')?.classList.contains('open')) {
+          renderSettingsCity();
+        }
+      },
+      (err) => console.error('[Site settings listener]', err)
+    );
     db.collection('citizens').onSnapshot(
       (snap) => {
         state.citizens = snap.docs.map((d) => {

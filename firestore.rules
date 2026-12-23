@@ -52,6 +52,12 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // Настройки сайта (координаты, IP сервера, объявление)
+    match /site_settings/{docId} {
+      allow read: if true;
+      allow write: if isStaff();
+    }
+
     // Жители
     match /citizens/{docId} {
       allow read: if true;

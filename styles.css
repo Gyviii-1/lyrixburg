@@ -666,6 +666,152 @@ body::after {
   100% { opacity: 1; }
 }
 
+/* ==================== ОБЪЯВЛЕНИЕ И КООРДИНАТЫ ==================== */
+.announcement-bar {
+  margin-bottom: 28px;
+  padding: 13px 18px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-gold);
+  border-radius: 12px;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--gold-light);
+  box-shadow: 0 0 18px var(--glow-gold);
+}
+
+.server-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.server-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid var(--border-card);
+  font-size: 0.85rem;
+  color: var(--text-primary);
+}
+
+.server-chip code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: var(--gold-light);
+  font-weight: 700;
+}
+
+.server-chip-btn {
+  background: none;
+  border: none;
+  color: var(--gold);
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-family: inherit;
+  font-weight: 600;
+}
+
+.server-chip-btn:hover { color: var(--gold-light); }
+
+.locations-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.location-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--border-card);
+  border-radius: 12px;
+  transition: border-color 0.2s ease;
+}
+
+.location-card:hover { border-color: var(--border-gold); }
+
+.location-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.location-name {
+  font-weight: 700;
+  color: var(--text-primary);
+  font-size: 0.94rem;
+}
+
+.location-dim {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  padding: 2px 7px;
+  border-radius: 50px;
+  border: 1px solid var(--border-card);
+}
+
+.coords-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9rem;
+  color: var(--gold-light);
+  letter-spacing: 0.4px;
+}
+
+.location-copy {
+  align-self: flex-start;
+  margin-top: 2px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-card);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.location-copy:hover {
+  border-color: var(--border-gold);
+  color: var(--gold-light);
+}
+
+.city-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--border-card);
+}
+
+.city-row-info {
+  min-width: 0;
+  font-size: 0.85rem;
+}
+
+.city-coords-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.city-coords-grid input {
+  width: 100%;
+  padding: 10px;
+}
+
 .hero-divider {
   width: 120px;
   height: 2px;
