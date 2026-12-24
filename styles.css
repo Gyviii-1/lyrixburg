@@ -479,11 +479,9 @@ body::after {
 .hero-emblem-img {
   width: 96px;
   height: 96px;
-  border-radius: 16px;
-  object-fit: cover;
+  object-fit: contain;
   image-rendering: pixelated;
-  border: 1px solid var(--border-gold);
-  box-shadow: 0 0 32px var(--glow-gold);
+  filter: drop-shadow(0 0 22px var(--glow-gold));
   display: block;
 }
 
@@ -510,7 +508,7 @@ body::after {
   width: 100%;
   aspect-ratio: 1 / 1;
   border-radius: 8px;
-  object-fit: cover;
+  object-fit: contain;
   image-rendering: pixelated;
   border: 1px solid var(--border-gold);
 }
