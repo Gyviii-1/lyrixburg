@@ -770,6 +770,8 @@
     $('staffUsersBtn').hidden = !(state.currentUser && isStaff());
     const cityTab = $('settingsCityTab');
     if (cityTab) cityTab.hidden = !(state.currentUser && isStaff());
+    const logsTab = $('settingsLogsTab');
+    if (logsTab) logsTab.hidden = !(state.currentUser && hasMayorRights());
   }
 
   /* ==================== ЖИТЕЛИ (REAL-TIME) ==================== */
@@ -1465,11 +1467,12 @@
 
   function switchSettingsTab(tab) {
     if (tab === 'city' && !isStaff()) tab = 'account';
+    if (tab === 'logs' && !hasMayorRights()) tab = 'account';
     state.settingsTab = tab;
     document.querySelectorAll('.settings-tab').forEach((b) => {
       b.classList.toggle('active', b.dataset.tab === tab);
     });
-    ['account', 'theme', 'support', 'city'].forEach((t) => {
+    ['account', 'theme', 'support', 'city', 'logs'].forEach((t) => {
       const pane = $('settings-' + t);
       if (pane) pane.hidden = t !== tab;
     });
@@ -1477,6 +1480,59 @@
     if (tab === 'theme') renderThemeGrid();
     if (tab === 'support') renderSupport();
     if (tab === 'city') renderSettingsCity();
+    if (tab === 'logs') renderSettingsLogs();
+  }
+
+  let logsCache = [];
+
+  async function renderSettingsLogs() {
+    const root = $('settingsLogsRoot');
+    if (!root || !hasMayorRights()) return;
+    root.innerHTML =
+      `<div class="logs-toolbar">` +
+      `<input type="text" id="logsFilterInput" placeholder="🔍 Фильтр (ник, действие...)">` +
+      `<button class="btn-gold ghost btn-sm" type="button" id="logsRefreshBtn">🔄</button></div>` +
+      `<div class="logs-scroll" id="logsList"><div class="settings-note"><span class="loading-spinner"></span> Загрузка логов...</div></div>`;
+
+    $('logsRefreshBtn')?.addEventListener('click', renderSettingsLogs);
+    $('logsFilterInput')?.addEventListener('input', drawLogsList);
+
+    try {
+      const snap = await db.collection('logs').orderBy('timestamp', 'desc').limit(100).get();
+      logsCache = snap.docs.map((d) => ({ id: d.id, ...(d.data() || {}) }));
+      drawLogsList();
+    } catch (err) {
+      const list = $('logsList');
+      if (list) list.innerHTML = `<div class="settings-note">Ошибка загрузки: ${esc(err.message || err.code)}</div>`;
+    }
+  }
+
+  function drawLogsList() {
+    const list = $('logsList');
+    if (!list) return;
+    const q = ($('logsFilterInput')?.value || '').trim().toLowerCase();
+    const items = q
+      ? logsCache.filter((l) =>
+          `${l.action || ''} ${l.user || ''} ${l.details || ''}`.toLowerCase().includes(q)
+        )
+      : logsCache;
+    if (!items.length) {
+      list.innerHTML = '<div class="settings-note">Записей нет</div>';
+      return;
+    }
+    list.innerHTML = items
+      .map((l) => {
+        const dt = l.timestamp ? fmtDate(new Date(toMillis(l.timestamp))) : '';
+        return (
+          `<div class="log-row">` +
+          `<div class="log-row-head"><span class="log-action">${esc(l.action || '—')}</span>` +
+          `<span class="log-user">${esc(l.user || 'Гость')}</span>` +
+          `<span class="log-time">${esc(dt)}</span></div>` +
+          (l.details ? `<div class="log-details">${esc(l.details)}</div>` : '') +
+          `</div>`
+        );
+      })
+      .join('');
   }
 
   const DIM_LABELS = { overworld: 'Обычный мир', nether: 'Незер', end: 'Энд' };
@@ -1512,6 +1568,8 @@
         state.onlineNicks = new Set(
           list.map((p) => String(typeof p === 'string' ? p : p.name || '').trim().toLowerCase()).filter(Boolean)
         );
+      } else if (data?.online && data?.players?.online === 0) {
+        state.onlineNicks = new Set();
       } else {
         state.onlineNicks = null;
       }
