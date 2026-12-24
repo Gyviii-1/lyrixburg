@@ -63,6 +63,14 @@
 
   const CHANGELOG = [
     {
+      version: 'v0.9.0',
+      date: '24 дек. 2026',
+      items: [
+        '3D-просмотр скинов в профиле жителя (skinview3d): можно крутить мышкой/пальцем и приближать',
+        'Автоматический запасной 2D-вид, если 3D-библиотека недоступна',
+      ],
+    },
+    {
       version: 'v0.8.0',
       date: '24 дек. 2026',
       items: [
@@ -153,6 +161,7 @@
     lastTicketSubmit: 0,
     searchIndex: [],
     searchResults: [],
+    skinViewer: null,
   };
 
   /* ==================== УТИЛИТЫ ==================== */
@@ -297,9 +306,17 @@
     if (el) el.classList.add('open');
   }
 
+  function destroySkinViewer() {
+    if (state.skinViewer) {
+      try { state.skinViewer.dispose(); } catch {}
+      state.skinViewer = null;
+    }
+  }
+
   function closeModal(id) {
     const el = $(id);
     if (el) el.classList.remove('open');
+    if (id === 'citizenModal') destroySkinViewer();
     if (id === 'authModal') {
       $('authError').textContent = '';
       $('inpUser').value = '';
@@ -909,9 +926,11 @@
   function openCitizenModal(citizenId) {
     const c = state.citizens.find((it) => it.id === citizenId);
     if (!c) return;
+    destroySkinViewer();
     const body = $('citizenModalBody');
     const roleLabel = POST_LABELS[c.post] || '🛡️ Житель';
     const hasSkin = isSafeDataUri(c.skinData);
+    const canUse3D = hasSkin && Boolean(window.skinview3d?.SkinViewer);
 
     const avatarHtml = isSafeDataUri(c.avatarData)
       ? `<img class="citizen-modal-avatar${c.avatarSource === 'skin' ? ' pixelated' : ''}" src="${c.avatarData}" alt="${esc(c.name)}">`
@@ -919,14 +938,20 @@
 
     const isSelf = Boolean(state.currentUser) && getDisplayName().toLowerCase() === c.name.toLowerCase();
 
+    const skinArea = canUse3D
+      ? `<div class="skin-3d-wrap">` +
+        `<canvas class="skin-3d-canvas" id="skin3dCanvas"></canvas>` +
+        `<span class="skin-3d-hint">Потяни, чтобы крутить • колесо для зума</span></div>`
+      : `<div class="skin-preview-grid">` +
+        `<div class="skin-view"><canvas class="skin-canvas" id="skinFront"></canvas><span>Спереди</span></div>` +
+        `<div class="skin-view"><canvas class="skin-canvas" id="skinBack"></canvas><span>Сзади</span></div></div>`;
+
     body.innerHTML =
       `<div class="citizen-modal-head">${avatarHtml}` +
       `<div class="modal-title" id="citizenModalName">${esc(c.name)}</div>` +
       `<div class="modal-sub" style="margin-bottom:0;">${roleLabel}</div></div>` +
       (hasSkin
-        ? `<div class="skin-preview-grid">` +
-          `<div class="skin-view"><canvas class="skin-canvas" id="skinFront"></canvas><span>Спереди</span></div>` +
-          `<div class="skin-view"><canvas class="skin-canvas" id="skinBack"></canvas><span>Сзади</span></div></div>` +
+        ? skinArea +
           (isSelf
             ? `<div class="row-gap" style="justify-content:center;">` +
               `<a class="btn-gold" href="${c.skinData}" download="${esc(c.name)}.png">⬇️ Скачать скин PNG</a>` +
@@ -938,6 +963,32 @@
           : `<div class="settings-note">Скин ещё не загружен</div>`);
 
     openModal('citizenModal');
+
+    if (canUse3D) {
+      const canvas = $('skin3dCanvas');
+      if (canvas) {
+        try {
+          const viewer = new window.skinview3d.SkinViewer({
+            canvas,
+            width: 280,
+            height: 320,
+            skin: c.skinData,
+          });
+          viewer.autoRotate = true;
+          viewer.autoRotateSpeed = 0.55;
+          viewer.zoom = 0.85;
+          viewer.controls.enablePan = false;
+          viewer.controls.enableDamping = true;
+          if (window.skinview3d.IdleAnimation) {
+            viewer.animation = new window.skinview3d.IdleAnimation();
+          }
+          state.skinViewer = viewer;
+          return;
+        } catch (err) {
+          console.warn('[skinview3d fallback]', err);
+        }
+      }
+    }
 
     if (hasSkin) {
       const img = new Image();
