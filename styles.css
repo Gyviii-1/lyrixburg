@@ -486,6 +486,60 @@ body::after {
   pointer-events: none;
 }
 
+.nav-emblem {
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  object-fit: cover;
+  image-rendering: pixelated;
+  flex-shrink: 0;
+}
+
+.hero-emblem-img {
+  width: 96px;
+  height: 96px;
+  border-radius: 16px;
+  object-fit: cover;
+  image-rendering: pixelated;
+  border: 1px solid var(--border-gold);
+  box-shadow: 0 0 32px var(--glow-gold);
+  display: block;
+}
+
+.symbols-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 200px));
+  gap: 16px;
+  justify-content: center;
+  margin: 18px 0 8px;
+}
+
+.symbol-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--border-card);
+  border-radius: 12px;
+}
+
+.symbol-img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 8px;
+  object-fit: cover;
+  image-rendering: pixelated;
+  border: 1px solid var(--border-gold);
+}
+
+.symbol-card figcaption {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
 .hero-emblem {
   font-size: 4.4rem;
   color: var(--gold);

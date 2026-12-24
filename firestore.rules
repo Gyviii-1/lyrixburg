@@ -19,6 +19,9 @@ service cloud.firestore {
     match /tg_members/{docId} {
       allow read, write: if false;
     }
+    match /pending_requests/{docId} {
+      allow read, write: if false;
+    }
 
     // Пользователи
     match /users/{userId} {

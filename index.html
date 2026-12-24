@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Устав города Луриксбург</title>
   <meta name="theme-color" content="#08050f">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23150524'/%3E%3Ctext x='50%25' y='54%25' text-anchor='middle' dominant-baseline='middle' font-size='36' fill='%23b06cff' font-family='Segoe UI Symbol, Arial Unicode MS, sans-serif'%3E%E2%9A%96%3C/text%3E%3C/svg%3E">
+  <link rel="icon" type="image/png" href="assets/emblem.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
@@ -48,8 +48,9 @@
   <nav class="navbar" id="navbar">
     <div class="nav-container">
       <div class="nav-logo">
-        ⚖ Луриксбург
-        <button class="nav-version" id="navVersionBadge" type="button" title="История обновлений">v0.5.0</button>
+        <img class="nav-emblem" src="assets/emblem.png" alt="Герб Луриксбурга">
+        Луриксбург
+        <button class="nav-version" id="navVersionBadge" type="button" title="История обновлений">v0.8.0</button>
       </div>
 
       <div class="nav-pages-center" role="tablist" aria-label="Разделы сайта">
@@ -87,7 +88,9 @@
 
   <!-- Герой -->
   <header class="hero" id="top">
-    <div class="hero-emblem" aria-hidden="true">⚖</div>
+    <div class="hero-emblem">
+      <img class="hero-emblem-img" src="assets/emblem.png" alt="Герб Луриксбурга">
+    </div>
     <h1 class="hero-title" id="heroMainTitle">Устав и Свод Законов<br>города Луриксбург</h1>
     <div class="hero-divider"></div>
     <p class="hero-subtitle">
@@ -140,6 +143,16 @@
 
           <span class="article-label">Статья 3 — Символика</span>
           <p>Официальным символом Луриксбурга является <span class="highlight-text">городской флаг</span>. Флаг утверждается Мэром и размещается на всех государственных зданиях. Осквернение флага Луриксбурга является тяжким правонарушением.</p>
+          <div class="symbols-grid">
+            <figure class="symbol-card">
+              <img class="symbol-img" src="assets/flag.png" alt="Флаг Луриксбурга">
+              <figcaption>Флаг Луриксбурга</figcaption>
+            </figure>
+            <figure class="symbol-card">
+              <img class="symbol-img" src="assets/emblem.png" alt="Герб Луриксбурга">
+              <figcaption>Герб Луриксбурга</figcaption>
+            </figure>
+          </div>
 
           <span class="article-label">Статья 4 — Официальный язык</span>
           <p>Официальным языком Луриксбурга является русский. Все законы, указы и официальные документы публикуются на русском языке. Использование других языков в повседневной жизни не ограничивается.</p>
