@@ -319,25 +319,6 @@ body::after {
   z-index: 2;
 }
 
-.nav-version {
-  font-family: 'Inter', sans-serif;
-  font-size: 0.62rem;
-  font-weight: 600;
-  letter-spacing: 0.4px;
-  color: var(--text-muted);
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  padding: 2px 8px;
-  border-radius: 50px;
-  cursor: pointer;
-  transition: all 0.25s ease;
-}
-
-.nav-version:hover {
-  color: var(--gold-light);
-  border-color: var(--border-gold);
-}
-
 .nav-pages-center {
   position: absolute;
   left: 50%;
@@ -1819,7 +1800,6 @@ select:focus {
 
 .settings-box { max-width: 560px; }
 .role-modal-box { max-width: 620px; }
-.changelog-box { max-width: 600px; }
 
 .modal-title {
   font-family: 'Playfair Display', serif;
@@ -2092,17 +2072,6 @@ select:focus {
 .custom-tag-colors { display: flex; gap: 6px; flex-wrap: wrap; }
 .tag-color-btn { width: 24px; height: 24px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
 .tag-color-btn.selected { border-color: #fff; box-shadow: 0 0 8px rgba(255, 255, 255, 0.6); }
-
-/* ==================== ИСТОРИЯ ОБНОВЛЕНИЙ ==================== */
-.changelog-scroll { max-height: 60vh; overflow-y: auto; padding-right: 4px; }
-.changelog-entry { padding: 14px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
-.changelog-entry:last-child { border-bottom: none; }
-.changelog-ver { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
-.changelog-tag { font-size: 0.75rem; font-weight: 800; color: var(--gold); background: var(--border-card); border: 1px solid var(--border-gold); padding: 2px 10px; border-radius: 50px; }
-.changelog-date { font-size: 0.72rem; color: var(--text-muted); }
-.changelog-list { list-style: none; padding-left: 0; }
-.changelog-list li { font-size: 0.86rem; color: var(--text-secondary); padding: 2px 0 2px 16px; position: relative; }
-.changelog-list li::before { content: '•'; position: absolute; left: 0; color: var(--gold); }
 
 /* ==================== ПОИСК ==================== */
 .search-overlay {
