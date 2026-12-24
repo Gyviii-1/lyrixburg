@@ -927,10 +927,11 @@
         ? `<div class="skin-preview-grid">` +
           `<div class="skin-view"><canvas class="skin-canvas" id="skinFront"></canvas><span>Спереди</span></div>` +
           `<div class="skin-view"><canvas class="skin-canvas" id="skinBack"></canvas><span>Сзади</span></div></div>` +
-          `<div class="row-gap" style="justify-content:center;">` +
-          `<a class="btn-gold" href="${c.skinData}" download="${esc(c.name)}.png">⬇️ Скачать скин PNG</a>` +
-          (isSelf ? `<a class="btn-gold ghost" href="https://t.me/lyrkaa_bot?start=skin" target="_blank" rel="noopener noreferrer">🎨 Обновить</a>` : '') +
-          `</div>`
+          (isSelf
+            ? `<div class="row-gap" style="justify-content:center;">` +
+              `<a class="btn-gold" href="${c.skinData}" download="${esc(c.name)}.png">⬇️ Скачать скин PNG</a>` +
+              `<a class="btn-gold ghost" href="https://t.me/lyrkaa_bot?start=skin" target="_blank" rel="noopener noreferrer">🎨 Обновить</a></div>`
+            : '')
         : isSelf
           ? `<div class="settings-note">Скин ещё не загружен. Загрузить свой PNG-скин (64×64 или 64×32) можно через бота.</div>` +
             `<a class="btn-gold" href="https://t.me/lyrkaa_bot?start=skin" target="_blank" rel="noopener noreferrer">🎨 Загрузить скин в боте</a>`
