@@ -974,8 +974,7 @@
             height: 320,
             skin: c.skinData,
           });
-          viewer.autoRotate = true;
-          viewer.autoRotateSpeed = 0.55;
+          viewer.autoRotate = false;
           viewer.zoom = 0.85;
           viewer.controls.enablePan = false;
           viewer.controls.enableDamping = true;
