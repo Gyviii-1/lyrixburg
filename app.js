@@ -16,12 +16,13 @@
   const OWNER_NICKS = ['gyviii_', 'w00fla'];
   const TELEGRAM_INVITE_URL = 'https://t.me/+EHebJtwQS5hiYjgy';
 
-  const THEMES = ['end', 'nether', 'gold', 'sakura'];
+  const THEMES = ['end', 'nether', 'gold', 'sakura', 'light'];
   const THEME_META = {
     end: { icon: '🌌', name: 'Эпоха Края', color: '#08050f' },
     nether: { icon: '🔥', name: 'Эпоха Ада', color: '#120406' },
     gold: { icon: '✨', name: 'Золотая', color: '#0d0d0d' },
     sakura: { icon: '🌸', name: 'Сакура', color: '#1a0d14' },
+    light: { icon: '☀️', name: 'Светлая', color: '#f5f2f9' },
   };
 
   const PAGE_META = {
@@ -76,7 +77,18 @@
     ratings: [],
     citizens: [],
     blacklist: [],
-    siteSettings: { cities: [], serverIp: '', serverVersion: '', announcement: '' },
+    siteSettings: {
+      cities: [],
+      serverIp: '',
+      serverVersion: '',
+      announcement: '',
+      recruitmentOpen: true,
+      links: { channel: '', map: '', discord: '' },
+    },
+    onlineNicks: null,
+    lastOnlineIp: '',
+    lawOverrides: {},
+    editingLawKey: null,
     usersCache: {},
     roleUsers: [],
     roleFilter: 'all',
@@ -418,6 +430,21 @@
     if (btn) setTheme(btn.dataset.themePick);
   });
 
+  function setFontSize(size) {
+    const valid = ['compact', 'normal', 'large'];
+    const s = valid.includes(size) ? size : 'normal';
+    document.documentElement.setAttribute('data-font-size', s);
+    localStorage.setItem('lb_font', s);
+    document.querySelectorAll('#fontSizeGrid [data-font-size]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.fontSize === s);
+    });
+  }
+
+  $('fontSizeGrid')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-font-size]');
+    if (btn) setFontSize(btn.dataset.fontSize);
+  });
+
   /* ==================== ЧАСТИЦЫ ==================== */
   function createParticles() {
     const container = $('particles');
@@ -603,6 +630,7 @@
       closeModal('settingsModal');
       closeModal('roleModal');
       closeModal('citizenModal');
+      closeModal('lawEditModal');
       $('tocPanel').classList.remove('open');
     }
   });
@@ -928,20 +956,34 @@
       return oa - ob || a.name.localeCompare(b.name);
     });
 
+    const onlineSet = state.onlineNicks;
+    const onlineBadge = $('onlineCountBadge');
+    if (onlineBadge) {
+      if (onlineSet) {
+        const cnt = sorted.filter((c) => onlineSet.has(c.name.toLowerCase())).length;
+        onlineBadge.hidden = false;
+        onlineBadge.textContent = `● В сети: ${cnt}`;
+      } else {
+        onlineBadge.hidden = true;
+      }
+    }
+
     el.innerHTML =
       '<div class="citizens-grid">' +
       sorted
-        .map(
-          (c) =>
+        .map((c) => {
+          const isOnline = onlineSet && onlineSet.has(c.name.toLowerCase());
+          return (
             `<div class="citizen-card${isSafeDataUri(c.skinData) ? ' has-skin' : ''}" data-open-citizen="${esc(c.id)}">` +
             renderCitizenAvatar(c) +
-            `<div class="citizen-meta"><div class="citizen-name">${esc(c.name)}</div>` +
+            `<div class="citizen-meta"><div class="citizen-name">${esc(c.name)}${isOnline ? '<span class="citizen-online-dot" title="Онлайн на сервере"></span>' : ''}</div>` +
             `<div class="citizen-role">${POST_LABELS[c.post] || '🛡️ Житель'}</div>` +
             (isSafeDataUri(c.skinData) ? '<span class="citizen-skin-badge">🎨 скин</span>' : '') +
             `</div>` +
             (canManage ? `<button class="citizen-remove" type="button" data-del-citizen="${esc(c.id)}" data-name="${esc(c.name)}" title="Удалить">✕</button>` : '') +
             `</div>`
-        )
+          );
+        })
         .join('') +
       '</div>';
   }
@@ -1289,9 +1331,16 @@
             `<button class="btn-gold" type="button" data-send-reply="${esc(r.id)}">💬 Ответить</button></div>`;
         }
 
+        const matchedCitizen = state.citizens.find((c) => c.name.toLowerCase() === authorLower);
+        const revAvatar =
+          matchedCitizen && isSafeDataUri(matchedCitizen.avatarData)
+            ? `<img class="review-avatar${matchedCitizen.avatarSource === 'skin' ? ' pixelated' : ''}" src="${matchedCitizen.avatarData}" alt="" loading="lazy">`
+            : '';
+
         const dateStr = r.date ? fmtDate(new Date(toMillis(r.date))) : 'Только что';
         return (
           `<div class="review-item"><div class="review-head">` +
+          revAvatar +
           `<span class="review-author">${esc(r.user)}</span>` +
           roleBadge +
           getCustomTagHtml(r.user) +
@@ -1446,6 +1495,36 @@
     showToast(msg || '📋 Скопировано!');
   }
 
+  async function pollServerOnline() {
+    const ip = String(state.siteSettings?.serverIp || '').trim();
+    if (!ip) {
+      state.onlineNicks = null;
+      state.lastOnlineIp = '';
+      renderCitizens();
+      return;
+    }
+    try {
+      const resp = await fetch(`https://api.mcsrvstat.us/3/${encodeURIComponent(ip)}`, { cache: 'no-store' });
+      if (!resp.ok) return;
+      const data = await resp.json();
+      const list = data?.players?.list;
+      if (data?.online && Array.isArray(list)) {
+        state.onlineNicks = new Set(
+          list.map((p) => String(typeof p === 'string' ? p : p.name || '').trim().toLowerCase()).filter(Boolean)
+        );
+      } else {
+        state.onlineNicks = null;
+      }
+      renderCitizens();
+    } catch {
+      state.onlineNicks = null;
+    }
+  }
+
+  function isSafeHttpUrl(url) {
+    return typeof url === 'string' && /^https?:\/\/.+/i.test(url.trim());
+  }
+
   function renderSiteSettingsPublic() {
     const s = state.siteSettings || {};
     const annEl = $('siteAnnouncement');
@@ -1455,19 +1534,28 @@
       annEl.textContent = ann ? `📢 ${ann}` : '';
     }
 
+    const recOpen = s.recruitmentOpen !== false;
+    const recBadge = $('recruitBadge');
+    const becomeBtn = $('becomeCitizenBtn');
+    if (recBadge) {
+      recBadge.hidden = false;
+      recBadge.className = `recruit-badge ${recOpen ? 'open' : 'closed'}`;
+      recBadge.textContent = recOpen ? '🟢 Набор открыт' : '🔴 Набор закрыт';
+    }
+    if (becomeBtn) becomeBtn.hidden = !recOpen;
+
     const sec = $('locations');
     const metaRow = $('serverMetaRow');
     const list = $('locationsList');
     const cities = Array.isArray(s.cities) ? s.cities : [];
     const ip = String(s.serverIp || '').trim();
     const ver = String(s.serverVersion || '').trim();
+    const links = s.links || {};
 
-    if (!sec || !metaRow || !list) return;
-    if (!cities.length && !ip && !ver) {
-      sec.hidden = true;
-      return;
+    if (ip !== state.lastOnlineIp) {
+      state.lastOnlineIp = ip;
+      pollServerOnline();
     }
-    sec.hidden = false;
 
     const chips = [];
     if (ip) {
@@ -1479,6 +1567,23 @@
     if (ver) {
       chips.push(`<div class="server-chip">Версия: <code>${esc(ver)}</code></div>`);
     }
+    if (isSafeHttpUrl(links.channel)) {
+      chips.push(`<a class="server-chip" href="${esc(links.channel)}" target="_blank" rel="noopener noreferrer">📢 Канал</a>`);
+    }
+    if (isSafeHttpUrl(links.map)) {
+      chips.push(`<a class="server-chip" href="${esc(links.map)}" target="_blank" rel="noopener noreferrer">🗺️ Карта</a>`);
+    }
+    if (isSafeHttpUrl(links.discord)) {
+      chips.push(`<a class="server-chip" href="${esc(links.discord)}" target="_blank" rel="noopener noreferrer">💬 Discord</a>`);
+    }
+
+    if (!sec || !metaRow || !list) return;
+    if (!cities.length && !chips.length) {
+      sec.hidden = true;
+      return;
+    }
+    sec.hidden = false;
+
     metaRow.hidden = !chips.length;
     metaRow.innerHTML = chips.join('');
 
@@ -1486,10 +1591,12 @@
       .map((ct) => {
         const coords = `${ct.x} ${ct.y} ${ct.z}`;
         const dim = DIM_LABELS[ct.dimension] || 'Обычный мир';
+        const note = String(ct.note || '').trim();
         return (
           `<div class="location-card">` +
           `<div class="location-head"><span class="location-name">${esc(ct.name)}</span><span class="location-dim">${esc(dim)}</span></div>` +
           `<div class="coords-mono">${esc(coords)}</div>` +
+          (note ? `<div class="location-note">${esc(note)}</div>` : '') +
           `<button class="location-copy" type="button" data-copy-val="${esc(coords)}" data-copy-msg="📋 Координаты скопированы">📋 Копировать</button>` +
           `</div>`
         );
@@ -1507,23 +1614,30 @@
     if (!root || !isStaff()) return;
     const s = state.siteSettings || {};
     const cities = Array.isArray(s.cities) ? s.cities : [];
+    const links = s.links || {};
+    const recOpen = s.recruitmentOpen !== false;
 
     const citiesHtml = cities.length
       ? cities
           .map(
             (ct, i) =>
               `<div class="city-row">` +
-              `<div class="city-row-info"><strong>${esc(ct.name)}</strong> · <code>${esc(ct.x)} ${esc(ct.y)} ${esc(ct.z)}</code> · ${esc(DIM_LABELS[ct.dimension] || 'Обычный мир')}</div>` +
+              `<div class="city-row-info"><strong>${esc(ct.name)}</strong> · <code>${esc(ct.x)} ${esc(ct.y)} ${esc(ct.z)}</code> · ${esc(DIM_LABELS[ct.dimension] || 'Обычный мир')}${ct.note ? `<br><span style="color:var(--text-muted);font-size:0.78rem;">${esc(ct.note)}</span>` : ''}</div>` +
               `<button class="reg-action danger" type="button" data-del-city="${i}" title="Удалить">🗑️</button></div>`
           )
           .join('')
       : '<div class="settings-note" style="padding:10px;">Координаты городов пока не добавлены</div>';
 
     root.innerHTML =
-      `<div class="settings-section-label">🌐 Сервер и объявление</div>` +
+      `<div class="settings-section-label">🌐 Сервер, набор и объявление</div>` +
+      `<label class="recruit-toggle-row"><span>Набор жителей открыт</span><input type="checkbox" id="setRecruitOpen"${recOpen ? ' checked' : ''}></label>` +
       `<div class="field"><label for="setServerIp">IP сервера</label><input type="text" id="setServerIp" maxlength="80" placeholder="Например: play.lyramc.ru" value="${esc(s.serverIp || '')}"></div>` +
       `<div class="field"><label for="setServerVer">Версия</label><input type="text" id="setServerVer" maxlength="40" placeholder="Например: 1.21.4" value="${esc(s.serverVersion || '')}"></div>` +
       `<div class="field"><label for="setAnnouncement">Объявление вверху сайта (пусто — скрыто)</label><input type="text" id="setAnnouncement" maxlength="200" placeholder="Например: Набор жителей открыт" value="${esc(s.announcement || '')}"></div>` +
+      `<div class="settings-section-label">🔗 Ссылки на ресурсы</div>` +
+      `<div class="field"><label for="setLinkChannel">Канал города</label><input type="text" id="setLinkChannel" maxlength="200" placeholder="https://t.me/..." value="${esc(links.channel || '')}"></div>` +
+      `<div class="field"><label for="setLinkMap">Карта мира (Dynmap / BlueMap)</label><input type="text" id="setLinkMap" maxlength="200" placeholder="https://..." value="${esc(links.map || '')}"></div>` +
+      `<div class="field"><label for="setLinkDiscord">Discord</label><input type="text" id="setLinkDiscord" maxlength="200" placeholder="https://discord.gg/..." value="${esc(links.discord || '')}"></div>` +
       `<button class="btn-gold btn-full" type="button" data-city-act="save-meta">💾 Сохранить параметры</button>` +
       `<div class="settings-section-label">📍 Города и координаты (${cities.length}/5)</div>` +
       citiesHtml +
@@ -1536,6 +1650,7 @@
           `<input type="text" id="cityNewZ" inputmode="numeric" placeholder="Z"></div>` +
           `<div class="field"><select id="cityNewDim" class="settings-select">` +
           `<option value="overworld">Обычный мир</option><option value="nether">Незер</option><option value="end">Энд</option></select></div>` +
+          `<div class="field"><label for="cityNewNote">Заметка (необязательно)</label><input type="text" id="cityNewNote" maxlength="80" placeholder="Например: главный склад"></div>` +
           `<div class="modal-error" id="cityError"></div>` +
           `<button class="btn-gold btn-full" type="button" data-city-act="add-city">➕ Добавить координаты</button></div>`
         : '<div class="settings-note" style="padding:10px;">Достигнут лимит: 5 городов</div>');
@@ -1545,17 +1660,24 @@
     if (!isStaff()) return;
     const act = e.target.closest('[data-city-act]')?.dataset.cityAct;
     if (act === 'save-meta') {
+      const cleanUrl = (v) => (isSafeHttpUrl(v) ? v.trim() : '');
       try {
         await db.collection('site_settings').doc('main').set(
           {
+            recruitmentOpen: Boolean($('setRecruitOpen')?.checked),
             serverIp: $('setServerIp').value.trim(),
             serverVersion: $('setServerVer').value.trim(),
             announcement: $('setAnnouncement').value.trim(),
+            links: {
+              channel: cleanUrl($('setLinkChannel').value),
+              map: cleanUrl($('setLinkMap').value),
+              discord: cleanUrl($('setLinkDiscord').value),
+            },
           },
           { merge: true }
         );
         showToast('✅ Настройки сохранены');
-        writeLog('site_settings', 'Обновлены IP/версия/объявление');
+        writeLog('site_settings', 'Обновлены параметры сайта');
       } catch (err) {
         showToast(`❌ Ошибка: ${err.message || err.code}`, true);
       }
@@ -1567,13 +1689,14 @@
       const y = parseInt($('cityNewY').value.trim(), 10);
       const z = parseInt($('cityNewZ').value.trim(), 10);
       const dimension = $('cityNewDim').value;
+      const note = $('cityNewNote').value.trim().slice(0, 80);
       const errEl = $('cityError');
       errEl.textContent = '';
       if (!name) { errEl.textContent = 'Введите название города'; return; }
       if ([x, y, z].some((n) => Number.isNaN(n))) { errEl.textContent = 'X, Y, Z должны быть числами'; return; }
       const cities = Array.isArray(state.siteSettings.cities) ? state.siteSettings.cities.slice() : [];
       if (cities.length >= 5) { errEl.textContent = 'Лимит: максимум 5 городов'; return; }
-      cities.push({ name, x, y, z, dimension });
+      cities.push({ name, x, y, z, dimension, note });
       try {
         await db.collection('site_settings').doc('main').set({ cities }, { merge: true });
         showToast(`📍 Город «${name}» добавлен`);
@@ -2083,16 +2206,118 @@
     renderReviews();
   });
 
+  /* ==================== РЕДАКТИРОВАНИЕ УСТАВА (АДМИНЫ) ==================== */
+  const originalLawCards = {};
+
+  function initLawCards() {
+    document.querySelectorAll('#page-laws .section[id] .card, #page-economy .section[id] .card').forEach((card, idx) => {
+      const secId = card.closest('.section[id]')?.id || 'sec';
+      const key = `${secId}-${idx}`;
+      card.dataset.lawKey = key;
+      originalLawCards[key] = card.innerHTML;
+    });
+  }
+
+  function formatSafeLawBody(text) {
+    return esc(text)
+      .replace(/\*\*(.+?)\*\*/g, '<strong class="highlight-text">$1</strong>')
+      .split(/\n{2,}/)
+      .map((para) => `<p>${para.replace(/\n/g, '<br>')}</p>`)
+      .join('');
+  }
+
+  function applyLawOverrides() {
+    const staff = isStaff();
+    document.querySelectorAll('.card[data-law-key]').forEach((card) => {
+      const key = card.dataset.lawKey;
+      const ov = state.lawOverrides[key];
+      if (ov && (ov.title || ov.bodyText)) {
+        card.innerHTML =
+          `<div class="card-title">${esc(ov.title || '')}</div>` +
+          `<div class="law-override-body">${formatSafeLawBody(ov.bodyText || '')}</div>`;
+      } else if (originalLawCards[key]) {
+        card.innerHTML = originalLawCards[key];
+      }
+      if (staff) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'law-edit-btn';
+        btn.dataset.editLaw = key;
+        btn.textContent = '✏️ Изменить';
+        card.appendChild(btn);
+      }
+    });
+    state.searchIndex = [];
+  }
+
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-edit-law]');
+    if (!btn || !isStaff()) return;
+    const key = btn.dataset.editLaw;
+    const card = document.querySelector(`.card[data-law-key="${key}"]`);
+    if (!card) return;
+    const ov = state.lawOverrides[key];
+    state.editingLawKey = key;
+    const titleText = ov?.title || card.querySelector('.card-title')?.textContent.trim() || '';
+    const clone = card.cloneNode(true);
+    clone.querySelector('.law-edit-btn')?.remove();
+    clone.querySelector('.card-title')?.remove();
+    const bodyText = ov?.bodyText || clone.innerText.trim();
+    $('lawEditTitle').value = titleText;
+    $('lawEditBody').value = bodyText;
+    $('lawEditError').textContent = '';
+    openModal('lawEditModal');
+  });
+
+  $('lawEditSaveBtn')?.addEventListener('click', async () => {
+    const key = state.editingLawKey;
+    if (!key || !isStaff()) return;
+    const title = $('lawEditTitle').value.trim();
+    const bodyText = $('lawEditBody').value.trim();
+    if (!title || !bodyText) {
+      $('lawEditError').textContent = 'Заполните заголовок и текст.';
+      return;
+    }
+    try {
+      await db.collection('laws_overrides').doc(key).set({
+        title,
+        bodyText,
+        updatedBy: getDisplayName(),
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      });
+      closeModal('lawEditModal');
+      showToast('✅ Раздел Устава обновлён');
+      writeLog('law_edit', key);
+    } catch (err) {
+      $('lawEditError').textContent = err.message || err.code;
+    }
+  });
+
+  $('lawEditResetBtn')?.addEventListener('click', async () => {
+    const key = state.editingLawKey;
+    if (!key || !isStaff()) return;
+    if (!confirm('Вернуть исходный текст этого раздела?')) return;
+    try {
+      await db.collection('laws_overrides').doc(key).delete();
+      closeModal('lawEditModal');
+      showToast('↩️ Восстановлен исходный текст');
+      writeLog('law_reset', key);
+    } catch (err) {
+      $('lawEditError').textContent = err.message || err.code;
+    }
+  });
+
   /* ==================== ОБНОВЛЕНИЕ UI И REAL-TIME ==================== */
   function refreshAllUi() {
     updateNavButtons();
     renderSiteSettingsPublic();
-    renderAuthBar();
     renderCitizens();
     renderBlacklist();
     renderSummary();
     renderRateArea();
     renderReviews();
+    applyLawOverrides();
+    renderAuthBar();
   }
 
   function startListeners() {
@@ -2104,6 +2329,12 @@
           serverIp: String(d.serverIp || ''),
           serverVersion: String(d.serverVersion || ''),
           announcement: String(d.announcement || ''),
+          recruitmentOpen: d.recruitmentOpen !== false,
+          links: {
+            channel: String((d.links || {}).channel || ''),
+            map: String((d.links || {}).map || ''),
+            discord: String((d.links || {}).discord || ''),
+          },
         };
         renderSiteSettingsPublic();
         if (state.settingsTab === 'city' && $('settingsModal')?.classList.contains('open')) {
@@ -2111,6 +2342,16 @@
         }
       },
       (err) => console.error('[Site settings listener]', err)
+    );
+
+    db.collection('laws_overrides').onSnapshot(
+      (snap) => {
+        const map = {};
+        snap.forEach((d) => { map[d.id] = d.data() || {}; });
+        state.lawOverrides = map;
+        applyLawOverrides();
+      },
+      (err) => console.error('[Laws overrides listener]', err)
     );
     db.collection('citizens').onSnapshot(
       (snap) => {
@@ -2193,10 +2434,13 @@
 
   /* ==================== СТАРТ ==================== */
   setTheme(localStorage.getItem('lb_theme') || 'end');
+  setFontSize(localStorage.getItem('lb_font') || 'normal');
+  initLawCards();
   buildToc();
   createParticles();
   loadUsersCache();
   startListeners();
+  setInterval(pollServerOnline, 60000);
 
   const initialHash = location.hash.replace('#', '');
   if (PAGE_META[initialHash]) {
