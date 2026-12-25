@@ -12,6 +12,42 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/tickets/$(ticketId)).data.userId;
     }
 
+    // Валидация заявки на помощь со сбором ресурсов (project_pledges)
+    // Assumed fields:
+    //   - projectId: string (required, 1..128, single doc ID, must exist in projects/)
+    //   - projectTitle: string (required, 1..80)
+    //   - itemId: string (required, 1..64)
+    //   - itemName: string (required, 1..60)
+    //   - amount: int (required, 1..100000)
+    //   - helperNick: string (required, 2..24)
+    //   - contact: string (optional, 0..64) - PII, readable only by staff
+    //   - note: string (optional, 0..160)
+    //   - status: string (required, must be 'pending' on create)
+    //   - createdAt: timestamp (required, must equal request.time)
+    function isValidProjectPledge(data) {
+      return data.keys().hasOnly([
+          'projectId', 'projectTitle', 'itemId', 'itemName',
+          'amount', 'helperNick', 'contact', 'note', 'status', 'createdAt'
+        ])
+        && data.keys().hasAll([
+          'projectId', 'projectTitle', 'itemId', 'itemName',
+          'amount', 'helperNick', 'status', 'createdAt'
+        ])
+        && data.status == 'pending'
+        && data.amount is int && data.amount >= 1 && data.amount <= 100000
+        && data.projectId is string && data.projectId.size() >= 1 && data.projectId.size() <= 128
+        && data.projectId.matches('^[^/]+$')
+        && data.projectId != '.' && data.projectId != '..'
+        && data.projectTitle is string && data.projectTitle.size() >= 1 && data.projectTitle.size() <= 80
+        && data.itemId is string && data.itemId.size() >= 1 && data.itemId.size() <= 64
+        && data.itemName is string && data.itemName.size() >= 1 && data.itemName.size() <= 60
+        && data.helperNick is string && data.helperNick.size() >= 2 && data.helperNick.size() <= 24
+        && (!('contact' in data) || (data.contact is string && data.contact.size() <= 64))
+        && (!('note' in data) || (data.note is string && data.note.size() <= 160))
+        && data.createdAt == request.time
+        && exists(/databases/$(database)/documents/projects/$(data.projectId));
+    }
+
     // Служебные данные Telegram-бота (только Admin SDK)
     match /bot_state/{docId} {
       allow read, write: if false;
@@ -97,6 +133,19 @@ service cloud.firestore {
           && (isStaff() || ticketOwner(ticketId) == request.auth.uid);
         allow update, delete: if false;
       }
+    }
+
+    // Городские проекты и сбор ресурсов (публичный просмотр, правка только персоналу)
+    match /projects/{projectId} {
+      allow read: if true;
+      allow write: if isStaff();
+    }
+
+    // Заявки на помощь со сбором ресурсов (публичная отправка с валидацией, чтение/обработка только персоналу)
+    match /project_pledges/{pledgeId} {
+      allow read: if isStaff();
+      allow create: if isValidProjectPledge(request.resource.data);
+      allow update, delete: if isStaff();
     }
   }
 }

@@ -464,6 +464,21 @@
         </article>
       </section>
 
+      <section class="section" id="projects">
+        <div class="section-header">
+          <div class="section-number">Общие стройки</div>
+          <h2 class="section-title">Сбор ресурсов</h2>
+          <p class="section-subtitle">Что сейчас строит город и чем можно помочь — даже если ты не житель</p>
+        </div>
+        <article class="card">
+          <div class="card-title-row">
+            <div class="card-title"><span class="icon">🏗️</span> Проекты города</div>
+            <button class="btn-gold btn-sm" id="addProjectBtn" type="button" hidden>➕ Новый проект</button>
+          </div>
+          <div id="projectsList"><div class="citizens-empty"><span class="loading-spinner"></span> Загрузка...</div></div>
+        </article>
+      </section>
+
       <section class="section" id="citizens">
         <div class="section-header">
           <div class="section-number">Реестр</div>
@@ -690,6 +705,68 @@
         <button class="btn-gold flex-1" id="lawEditSaveBtn" type="button">💾 Сохранить</button>
         <button class="btn-gold ghost" id="lawEditResetBtn" type="button">↩️ Вернуть исходный</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Помочь со сбором ресурсов (публичное) -->
+  <div class="modal" id="pledgeModal" role="dialog" aria-modal="true" aria-label="Помочь со сбором ресурсов">
+    <div class="modal-box">
+      <button class="modal-close" type="button" data-close-modal="pledgeModal" aria-label="Закрыть">×</button>
+      <div class="modal-title">📦 Помочь со сбором</div>
+      <div class="modal-sub" id="pledgeModalSub">Заявка улетит администрации в Telegram</div>
+      <div class="field">
+        <label for="pledgeNick">Твой ник в Minecraft</label>
+        <input type="text" id="pledgeNick" maxlength="24" placeholder="Например: Steve123">
+      </div>
+      <div class="field">
+        <label for="pledgeAmount">Сколько можешь передать</label>
+        <input type="number" id="pledgeAmount" min="1" max="100000" step="1" inputmode="numeric">
+      </div>
+      <div class="field">
+        <label for="pledgeContact">Контакт (необязательно)</label>
+        <input type="text" id="pledgeContact" maxlength="64" placeholder="@telegram или Discord">
+      </div>
+      <div class="field">
+        <label for="pledgeNote">Комментарий (необязательно)</label>
+        <input type="text" id="pledgeNote" maxlength="160" placeholder="Например: положил в сундук у входа">
+      </div>
+      <div class="honeypot" aria-hidden="true">
+        <label for="pledgeHp">Не заполняйте</label>
+        <input type="text" id="pledgeHp" tabindex="-1" autocomplete="off">
+      </div>
+      <div class="modal-error" id="pledgeError"></div>
+      <button class="btn-gold btn-full" id="pledgeSubmitBtn" type="button">Отправить заявку</button>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Создать / редактировать проект (для администрации) -->
+  <div class="modal" id="projectEditModal" role="dialog" aria-modal="true" aria-label="Редактирование проекта">
+    <div class="modal-box settings-box">
+      <button class="modal-close" type="button" data-close-modal="projectEditModal" aria-label="Закрыть">×</button>
+      <div class="modal-title" id="projectEditTitle">🏗️ Новый проект</div>
+      <div class="modal-sub">Список построек и ресурсов виден всем игрокам</div>
+      <div class="field">
+        <label for="projTitleInput">Название постройки</label>
+        <input type="text" id="projTitleInput" maxlength="80" placeholder="Например: Капитолий">
+      </div>
+      <div class="field">
+        <label for="projNoteInput">Короткое описание (необязательно)</label>
+        <input type="text" id="projNoteInput" maxlength="200" placeholder="Например: Нужен для статуса Штата, сундук на спавне">
+      </div>
+      <div class="field">
+        <label for="projStatusInput">Статус</label>
+        <select id="projStatusInput" class="settings-select">
+          <option value="active">🔨 Идёт сбор</option>
+          <option value="done">✅ Завершён</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Ресурсы (название / собрано / нужно)</label>
+        <div id="projItemsEditor" class="proj-items-editor"></div>
+        <button class="btn-gold ghost btn-sm" id="projAddItemBtn" type="button">➕ Добавить ресурс</button>
+      </div>
+      <div class="modal-error" id="projEditError"></div>
+      <button class="btn-gold btn-full" id="projSaveBtn" type="button">💾 Сохранить проект</button>
     </div>
   </div>
 

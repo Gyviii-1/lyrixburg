@@ -46,6 +46,7 @@
     { page: 'laws', id: 'part3', icon: '📋', label: 'Кодекс штрафов' },
     { page: 'economy', id: 'part4', icon: '🏦', label: 'Экономический кодекс' },
     { page: 'economy', id: 'oath', icon: '🤝', label: 'Клятва верности' },
+    { page: 'community', id: 'projects', icon: '🏗️', label: 'Сбор ресурсов' },
     { page: 'community', id: 'citizens', icon: '🏘️', label: 'Жители' },
     { page: 'community', id: 'blacklist', icon: '🚫', label: 'Чёрный список' },
     { page: 'community', id: 'ratings', icon: '⭐', label: 'Оценка города' },
@@ -98,6 +99,12 @@
     lastAuthAttempt: 0,
     lastRatingSubmit: 0,
     lastTicketSubmit: 0,
+    lastPledgeSubmit: 0,
+    projects: [],
+    pledgeTarget: null,
+    editingProjectId: null,
+    ticketUnsub: null,
+    ticketMsgsUnsub: null,
     searchIndex: [],
     searchResults: [],
     skinViewer: null,
@@ -251,10 +258,16 @@
     }
   }
 
+  function stopTicketWatch() {
+    if (state.ticketUnsub) { try { state.ticketUnsub(); } catch {} state.ticketUnsub = null; }
+    if (state.ticketMsgsUnsub) { try { state.ticketMsgsUnsub(); } catch {} state.ticketMsgsUnsub = null; }
+  }
+
   function closeModal(id) {
     const el = $(id);
     if (el) el.classList.remove('open');
     if (id === 'citizenModal') destroySkinViewer();
+    if (id === 'settingsModal') stopTicketWatch();
     if (id === 'authModal') {
       $('authError').textContent = '';
       $('inpUser').value = '';
@@ -1858,6 +1871,7 @@
   });
 
   function renderSupport() {
+    stopTicketWatch();
     const root = $('supportRoot');
     if (!state.currentUser) {
       root.innerHTML =
@@ -1913,31 +1927,33 @@
       `<button class="btn-gold btn-full" type="button" data-sup="create">Отправить</button>`;
   }
 
-  async function renderTicketThread(id) {
+  function renderTicketThread(id) {
+    stopTicketWatch();
     const root = $('supportRoot');
     root.innerHTML = `<button class="link-back" type="button" data-sup="list">← Назад</button><div id="ticketThread"><div class="settings-note"><span class="loading-spinner"></span> Загрузка...</div></div>`;
     const thread = $('ticketThread');
-    try {
-      const doc = await db.collection('tickets').doc(id).get();
-      if (!doc.exists) { thread.innerHTML = '<div class="settings-note">Обращение не найдено</div>'; return; }
-      const t = doc.data();
-      const closed = t.status === 'closed';
-      const msgsSnap = await db.collection('tickets').doc(id).collection('messages').orderBy('createdAt', 'asc').get();
+    let ticketData = null;
+    let msgsData = [];
+
+    function paint() {
+      if (!thread || !document.body.contains(thread)) { stopTicketWatch(); return; }
+      if (!ticketData) return;
+      const closed = ticketData.status === 'closed';
       const myUid = state.currentUser?.uid;
-      const msgsHtml = msgsSnap.docs
-        .map((m) => {
-          const d = m.data();
-          return (
-            `<div class="ticket-msg${d.senderId === myUid ? ' me' : ''}${d.isStaff ? ' staff' : ''}">` +
-            `<div class="ticket-msg-author">${esc(d.senderName)}${d.isStaff ? ' 👑' : ''}</div>` +
-            `<div class="ticket-msg-text">${esc(d.text)}</div></div>`
-          );
-        })
+      const prevReply = $('ticketReply')?.value || '';
+      const hadFocus = document.activeElement?.id === 'ticketReply';
+
+      const msgsHtml = msgsData
+        .map((d) =>
+          `<div class="ticket-msg${d.senderId === myUid ? ' me' : ''}${d.isStaff ? ' staff' : ''}">` +
+          `<div class="ticket-msg-author">${esc(d.senderName)}${d.isStaff ? ' 👑' : ''}${d.source === 'telegram' ? ' <span class="ticket-meta">(TG)</span>' : ''}</div>` +
+          `<div class="ticket-msg-text">${esc(d.text)}</div></div>`
+        )
         .join('');
 
       thread.innerHTML =
-        `<div class="ticket-thread-head"><div class="ticket-thread-title">${t.type === 'bug' ? '🐞' : '💡'} ${esc(t.title)}</div>` +
-        `<div class="ticket-meta">${esc(t.username)} • ${closed ? '🔒 Закрыто' : '🟢 Открыто'}</div></div>` +
+        `<div class="ticket-thread-head"><div class="ticket-thread-title">${ticketData.type === 'bug' ? '🐞' : '💡'} ${esc(ticketData.title)}</div>` +
+        `<div class="ticket-meta">${esc(ticketData.username)} • ${closed ? '🔒 Закрыто' : '🟢 Открыто'}</div></div>` +
         `<div class="ticket-msgs">${msgsHtml}</div>` +
         (closed
           ? `<div class="settings-note">Обращение закрыто</div>` +
@@ -1949,9 +1965,27 @@
             `</div>`);
       const box = thread.querySelector('.ticket-msgs');
       if (box) box.scrollTop = box.scrollHeight;
-    } catch (err) {
-      thread.innerHTML = `<div class="settings-note">Ошибка: ${esc(err.message || err.code)}</div>`;
+      if (prevReply && $('ticketReply')) {
+        $('ticketReply').value = prevReply;
+        if (hadFocus) $('ticketReply').focus();
+      }
     }
+
+    state.ticketUnsub = db.collection('tickets').doc(id).onSnapshot(
+      (doc) => {
+        if (!doc.exists) { thread.innerHTML = '<div class="settings-note">Обращение не найдено</div>'; return; }
+        ticketData = doc.data();
+        paint();
+      },
+      (err) => { thread.innerHTML = `<div class="settings-note">Ошибка: ${esc(err.message || err.code)}</div>`; }
+    );
+    state.ticketMsgsUnsub = db.collection('tickets').doc(id).collection('messages').orderBy('createdAt', 'asc').onSnapshot(
+      (snap) => {
+        msgsData = snap.docs.map((m) => m.data());
+        paint();
+      },
+      (err) => console.error('[Ticket messages listener]', err)
+    );
   }
 
   $('supportRoot').addEventListener('click', async (e) => {
@@ -2001,6 +2035,7 @@
     if (replyId) {
       const text = ($('ticketReply')?.value || '').trim();
       if (!text) { $('ticketError').textContent = 'Введите сообщение'; return; }
+      $('ticketReply').value = '';
       const staff = isStaff();
       await db.collection('tickets').doc(replyId).collection('messages').add({
         senderId: state.currentUser.uid,
@@ -2016,7 +2051,6 @@
         lastMessage: text.slice(0, 100),
         lastSender: staff ? 'staff' : 'user',
       });
-      renderTicketThread(replyId);
       return;
     }
 
@@ -2027,7 +2061,6 @@
         status: stBtn.dataset.status,
         updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
       });
-      renderTicketThread(id);
     }
   });
 
@@ -2364,10 +2397,252 @@
     }
   });
 
+  /* ==================== ПУБЛИЧНЫЙ СБОР РЕСУРСОВ ==================== */
+  function renderProjects() {
+    const el = $('projectsList');
+    const addBtn = $('addProjectBtn');
+    if (addBtn) addBtn.hidden = !isStaff();
+    if (!el) return;
+
+    if (!state.projects.length) {
+      el.innerHTML = '<div class="citizens-empty">Активных сборов пока нет</div>';
+      return;
+    }
+
+    const staff = isStaff();
+    const sorted = [...state.projects].sort((a, b) => {
+      if ((a.status === 'done') !== (b.status === 'done')) return a.status === 'done' ? 1 : -1;
+      return toMillis(b.updatedAt) - toMillis(a.updatedAt);
+    });
+
+    el.innerHTML =
+      '<div class="projects-grid">' +
+      sorted.map((p) => {
+        const items = Array.isArray(p.items) ? p.items : [];
+        const totalNeed = items.reduce((s, it) => s + Math.max(0, Number(it.need) || 0), 0);
+        const totalHave = items.reduce((s, it) => s + Math.min(Math.max(0, Number(it.have) || 0), Math.max(0, Number(it.need) || 0)), 0);
+        const pct = totalNeed > 0 ? Math.min(100, Math.round((totalHave / totalNeed) * 100)) : 0;
+        const done = p.status === 'done' || (totalNeed > 0 && totalHave >= totalNeed);
+
+        const itemsHtml = items.length
+          ? items.map((it) => {
+              const need = Math.max(1, Number(it.need) || 1);
+              const have = Math.max(0, Number(it.have) || 0);
+              const ipct = Math.min(100, Math.round((have / need) * 100));
+              const idDone = done || have >= need;
+              return (
+                `<div class="proj-item">` +
+                `<div class="proj-item-row">` +
+                `<span class="proj-item-name" title="${esc(it.name)}">${esc(it.name)}</span>` +
+                `<span class="proj-item-right">` +
+                `<span class="proj-item-count">${have} / ${need}</span>` +
+                (!idDone ? `<button class="proj-help-btn" type="button" data-pledge-proj="${esc(p.id)}" data-pledge-item="${esc(it.id)}">Помочь</button>` : '') +
+                `</span></div>` +
+                `<div class="proj-bar"><div class="proj-bar-fill${idDone ? ' done' : ''}" style="width:${ipct}%"></div></div>` +
+                `</div>`
+              );
+            }).join('')
+          : '<div class="ticket-meta">Список ресурсов ещё не заполнен</div>';
+
+        const adminHtml = staff
+          ? `<div class="project-admin-row">` +
+            `<button class="btn-gold ghost btn-sm flex-1" type="button" data-edit-proj="${esc(p.id)}">✏️ Изменить</button>` +
+            `<button class="btn-gold btn-danger btn-sm" type="button" data-del-proj="${esc(p.id)}" data-name="${esc(p.title)}" title="Удалить проект">🗑️</button>` +
+            `</div>`
+          : '';
+
+        return (
+          `<div class="project-card${done ? ' is-done' : ''}">` +
+          `<div class="project-head">` +
+          `<div><div class="project-title">${esc(p.title)}</div>` +
+          (p.note ? `<div class="project-note">${esc(p.note)}</div>` : '') +
+          `</div>` +
+          `<span class="project-badge${done ? ' done' : ''}">${done ? '✅ Готово' : '🔨 Сбор'}</span>` +
+          `</div>` +
+          (totalNeed > 0
+            ? `<div class="project-overall"><div class="project-overall-meta"><span>Общий прогресс</span><span>${pct}%</span></div>` +
+              `<div class="proj-bar"><div class="proj-bar-fill${done ? ' done' : ''}" style="width:${pct}%"></div></div></div>`
+            : '') +
+          `<div class="proj-items">${itemsHtml}</div>` +
+          adminHtml +
+          `</div>`
+        );
+      }).join('') +
+      '</div>';
+  }
+
+  function openPledgeModal(projectId, itemId) {
+    const proj = state.projects.find((p) => p.id === projectId);
+    if (!proj) return;
+    const item = (proj.items || []).find((it) => it.id === itemId);
+    if (!item) return;
+    const rem = Math.max(1, (Number(item.need) || 0) - (Number(item.have) || 0));
+    state.pledgeTarget = { projectId, projectTitle: proj.title, itemId, itemName: item.name, rem };
+    $('pledgeModalSub').textContent = `${proj.title} — ${item.name} (осталось ${rem})`;
+    $('pledgeNick').value = state.currentUser ? getDisplayName() : (localStorage.getItem('lb_guest_nick') || '');
+    $('pledgeAmount').value = String(rem);
+    $('pledgeContact').value = '';
+    $('pledgeNote').value = '';
+    $('pledgeHp').value = '';
+    $('pledgeError').textContent = '';
+    openModal('pledgeModal');
+  }
+
+  function addProjEditorRow(item) {
+    const editor = $('projItemsEditor');
+    if (!editor) return;
+    if (editor.children.length >= 15) {
+      $('projEditError').textContent = 'Максимум 15 ресурсов на проект';
+      return;
+    }
+    const row = document.createElement('div');
+    row.className = 'proj-editor-row';
+    row.dataset.itemId = item?.id || `i${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
+    row.innerHTML =
+      `<input type="text" class="pe-name" maxlength="60" placeholder="Ресурс (напр. Камень)" value="${esc(item?.name || '')}">` +
+      `<input type="number" class="pe-have" min="0" max="100000" step="1" placeholder="Есть" value="${esc(String(item?.have ?? 0))}">` +
+      `<input type="number" class="pe-need" min="1" max="100000" step="1" placeholder="Нужно" value="${esc(String(item?.need ?? 64))}">` +
+      `<button class="proj-editor-del" type="button" title="Убрать">✕</button>`;
+    editor.appendChild(row);
+  }
+
+  function openProjectEditModal(projectId) {
+    if (!isStaff()) return;
+    const proj = projectId ? state.projects.find((p) => p.id === projectId) : null;
+    state.editingProjectId = proj ? proj.id : null;
+    $('projectEditTitle').textContent = proj ? '✏️ Редактировать проект' : '🏗️ Новый проект';
+    $('projTitleInput').value = proj?.title || '';
+    $('projNoteInput').value = proj?.note || '';
+    $('projStatusInput').value = proj?.status === 'done' ? 'done' : 'active';
+    $('projEditError').textContent = '';
+    const editor = $('projItemsEditor');
+    editor.innerHTML = '';
+    const items = Array.isArray(proj?.items) && proj.items.length ? proj.items : [{ name: '', have: 0, need: 64 }];
+    items.forEach(addProjEditorRow);
+    openModal('projectEditModal');
+  }
+
+  $('addProjectBtn')?.addEventListener('click', () => openProjectEditModal(null));
+  $('projAddItemBtn')?.addEventListener('click', () => addProjEditorRow({ name: '', have: 0, need: 64 }));
+  $('projItemsEditor')?.addEventListener('click', (e) => {
+    const del = e.target.closest('.proj-editor-del');
+    if (del) del.closest('.proj-editor-row')?.remove();
+  });
+
+  $('projSaveBtn')?.addEventListener('click', async () => {
+    if (!isStaff()) return;
+    const title = $('projTitleInput').value.trim();
+    const note = $('projNoteInput').value.trim().slice(0, 200);
+    const status = $('projStatusInput').value === 'done' ? 'done' : 'active';
+    if (title.length < 2) { $('projEditError').textContent = 'Введите название (мин. 2 символа)'; return; }
+    const rows = [...$('projItemsEditor').querySelectorAll('.proj-editor-row')];
+    const items = [];
+    for (const r of rows) {
+      const name = r.querySelector('.pe-name').value.trim();
+      const have = Math.max(0, Math.min(100000, parseInt(r.querySelector('.pe-have').value, 10) || 0));
+      const need = Math.max(1, Math.min(100000, parseInt(r.querySelector('.pe-need').value, 10) || 0));
+      if (!name) continue;
+      items.push({ id: r.dataset.itemId, name: name.slice(0, 60), have, need });
+    }
+    if (!items.length) { $('projEditError').textContent = 'Добавьте хотя бы один ресурс'; return; }
+
+    try {
+      const payload = {
+        title: title.slice(0, 80),
+        note,
+        status,
+        items,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      };
+      if (state.editingProjectId) {
+        await db.collection('projects').doc(state.editingProjectId).update(payload);
+        showToast('✅ Проект обновлён');
+        writeLog('project_edit', title);
+      } else {
+        payload.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+        await db.collection('projects').add(payload);
+        showToast('✅ Проект добавлен');
+        writeLog('project_add', title);
+      }
+      closeModal('projectEditModal');
+    } catch (err) {
+      $('projEditError').textContent = err.message || err.code;
+    }
+  });
+
+  $('projectsList')?.addEventListener('click', async (e) => {
+    const helpBtn = e.target.closest('[data-pledge-proj]');
+    if (helpBtn) {
+      openPledgeModal(helpBtn.dataset.pledgeProj, helpBtn.dataset.pledgeItem);
+      return;
+    }
+    const editBtn = e.target.closest('[data-edit-proj]');
+    if (editBtn && isStaff()) {
+      openProjectEditModal(editBtn.dataset.editProj);
+      return;
+    }
+    const delBtn = e.target.closest('[data-del-proj]');
+    if (delBtn && isStaff()) {
+      if (!confirm(`Удалить проект «${delBtn.dataset.name}»?`)) return;
+      try {
+        await db.collection('projects').doc(delBtn.dataset.delProj).delete();
+        showToast('🗑️ Проект удалён');
+        writeLog('project_delete', delBtn.dataset.name);
+      } catch (err) {
+        showToast(`❌ Ошибка: ${err.message || err.code}`, true);
+      }
+    }
+  });
+
+  $('pledgeSubmitBtn')?.addEventListener('click', async () => {
+    const target = state.pledgeTarget;
+    if (!target) return;
+    if ($('pledgeHp').value.trim()) { closeModal('pledgeModal'); return; }
+    const now = Date.now();
+    if (now - state.lastPledgeSubmit < 15000) {
+      $('pledgeError').textContent = '⏳ Подождите немного перед повторной отправкой';
+      return;
+    }
+    const helperNick = $('pledgeNick').value.trim();
+    const amount = parseInt($('pledgeAmount').value, 10);
+    const contact = $('pledgeContact').value.trim().slice(0, 64);
+    const note = $('pledgeNote').value.trim().slice(0, 160);
+    if (helperNick.length < 2 || helperNick.length > 24) {
+      $('pledgeError').textContent = 'Укажите ник (2–24 символа)';
+      return;
+    }
+    if (!Number.isInteger(amount) || amount < 1 || amount > 100000) {
+      $('pledgeError').textContent = 'Количество должно быть от 1 до 100000';
+      return;
+    }
+    state.lastPledgeSubmit = now;
+    try {
+      const payload = {
+        projectId: target.projectId,
+        projectTitle: String(target.projectTitle || '').slice(0, 80),
+        itemId: target.itemId,
+        itemName: String(target.itemName || '').slice(0, 60),
+        amount,
+        helperNick,
+        status: 'pending',
+        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+      };
+      if (contact) payload.contact = contact;
+      if (note) payload.note = note;
+      await db.collection('project_pledges').add(payload);
+      if (!state.currentUser) localStorage.setItem('lb_guest_nick', helperNick);
+      closeModal('pledgeModal');
+      showToast('📦 Заявка отправлена администрации!');
+    } catch (err) {
+      $('pledgeError').textContent = `Ошибка: ${err.message || err.code}`;
+    }
+  });
+
   /* ==================== ОБНОВЛЕНИЕ UI И REAL-TIME ==================== */
   function refreshAllUi() {
     updateNavButtons();
     renderSiteSettingsPublic();
+    renderProjects();
     renderCitizens();
     renderBlacklist();
     renderSummary();
@@ -2427,6 +2702,14 @@
         renderReviews();
       },
       (err) => console.error('[Citizens listener]', err)
+    );
+
+    db.collection('projects').onSnapshot(
+      (snap) => {
+        state.projects = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderProjects();
+      },
+      (err) => console.error('[Projects listener]', err)
     );
 
     db.collection('blacklist').onSnapshot(

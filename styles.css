@@ -2626,6 +2626,214 @@ select:focus {
   .toc-panel { left: 16px; right: 16px; width: auto; bottom: 72px; }
 }
 
+/* ==================== ПУБЛИЧНЫЙ СБОР РЕСУРСОВ ==================== */
+.projects-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.project-card {
+  background: rgba(0, 0, 0, 0.24);
+  border: 1px solid var(--border-card);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  transition: border-color 0.25s ease;
+}
+
+.project-card:hover { border-color: var(--border-gold); }
+.project-card.is-done { opacity: 0.78; }
+
+[data-theme="light"] .project-card {
+  background: rgba(124, 58, 237, 0.04);
+}
+
+.project-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.project-title {
+  color: var(--text-primary);
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+.project-note {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  margin-top: 3px;
+}
+
+.project-badge {
+  flex-shrink: 0;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border-gold);
+  color: var(--gold-light);
+  white-space: nowrap;
+}
+
+.project-badge.done {
+  border-color: rgba(34, 197, 94, 0.45);
+  color: #4ade80;
+}
+
+[data-theme="light"] .project-badge.done { color: #15803d; }
+
+.project-overall {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.project-overall-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.proj-bar {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+  overflow: hidden;
+}
+
+[data-theme="light"] .proj-bar {
+  background: rgba(15, 23, 42, 0.1);
+}
+
+.proj-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--gold-dark), var(--gold));
+  transition: width 0.35s ease;
+}
+
+.proj-bar-fill.done {
+  background: linear-gradient(90deg, #16a34a, #4ade80);
+}
+
+.proj-items {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.proj-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.proj-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.proj-item-name {
+  font-size: 0.85rem;
+  color: var(--text-primary);
+  font-weight: 500;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.proj-item-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.proj-item-count {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.proj-help-btn {
+  padding: 3px 9px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  border-radius: 8px;
+  border: 1px solid var(--border-gold);
+  background: transparent;
+  color: var(--gold-light);
+  cursor: pointer;
+  transition: background 0.2s, transform 0.15s;
+}
+
+.proj-help-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  transform: translateY(-1px);
+}
+
+.project-admin-row {
+  display: flex;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-card);
+  margin-top: auto;
+}
+
+.proj-items-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+  max-height: 240px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.proj-editor-row {
+  display: grid;
+  grid-template-columns: 1fr 78px 78px 32px;
+  gap: 6px;
+  align-items: center;
+}
+
+.proj-editor-row input {
+  padding: 8px 10px;
+  font-size: 0.82rem;
+}
+
+.proj-editor-del {
+  background: none;
+  border: 1px solid rgba(239, 83, 80, 0.35);
+  color: #ef5350;
+  border-radius: 8px;
+  height: 34px;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.proj-editor-del:hover { background: rgba(239, 83, 80, 0.12); }
+
+@media (max-width: 768px) {
+  .projects-grid { grid-template-columns: 1fr; }
+  .proj-editor-row { grid-template-columns: 1fr 64px 64px 30px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
