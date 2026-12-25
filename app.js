@@ -13,7 +13,7 @@
   };
 
   const MAYOR_NICK = 'kustik589';
-  const OWNER_NICKS = ['gyviii_', 'w00fla'];
+  const OWNER_NICKS = ['gyviii_'];
   const TELEGRAM_INVITE_URL = 'https://t.me/+EHebJtwQS5hiYjgy';
 
   const THEMES = ['end', 'nether', 'gold', 'sakura', 'light'];
@@ -201,8 +201,7 @@
   }
 
   function isAdmin() {
-    const role = state.currentUserData?.role;
-    return role === 'admin' || role === 'sheriff';
+    return state.currentUserData?.role === 'admin';
   }
 
   function hasMayorRights() {
